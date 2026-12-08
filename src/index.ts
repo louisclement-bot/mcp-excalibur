@@ -5,6 +5,17 @@ export { MockExcaliburBackend, startMockExcaliburHttpServer } from "./excalibur/
 export * from "./excalibur/types.js";
 export { expandDottedObject, normalizeExcaliburDate, parseDocumentationHtml } from "./excalibur/utils.js";
 export { createHttpApp } from "./http/app.js";
+export {
+  testExcaliburConnection,
+  validateExcaliburTestUrl,
+} from "./http/connection-tester.js";
+export type {
+  ConnectionProbeOutcome,
+  TestConnectionFailure,
+  TestConnectionInput,
+  TestConnectionResult,
+  TestConnectionSuccess,
+} from "./http/connection-tester.js";
 export { McpOAuthProvider, resolvePublicUrl } from "./http/oauth.js";
 export type { VerifiedAccessToken } from "./http/oauth.js";
 export { createExcaliburMcpServer } from "./mcp/server.js";

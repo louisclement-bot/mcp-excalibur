@@ -10,7 +10,7 @@
     "mcp-excalibur-http": "dist/http-server.js"
   },
   "scripts": {
-    "build": "tsc && chmod +x dist/stdio.js dist/http-server.js",
+    "build": "tsc && chmod +x dist/stdio.js dist/http-server.js && node scripts/build-mcpb.mjs",
     "typecheck": "tsc --noEmit",
     "dev:stdio": "tsx src/stdio.ts",
     "dev:http": "tsx src/http-server.ts",
@@ -45,6 +45,7 @@
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.0",
     "@types/node": "^22.0.0",
+    "esbuild": "^0.28.0",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0",
     "vitest": "^3.0.0"

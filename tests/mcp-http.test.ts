@@ -1,13 +1,80 @@
 import { createHash, randomBytes } from "node:crypto";
-import type http from "node:http";
+import http from "node:http";
 import type { AddressInfo } from "node:net";
+import { inflateRawSync } from "node:zlib";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import * as cheerio from "cheerio";
 import { describe, expect, it } from "vitest";
 import type { HttpServerConfig } from "../src/config.js";
 import { ExcaliburClient } from "../src/excalibur/client.js";
-import { startMockExcaliburHttpServer } from "../src/excalibur/mock-backend.js";
+import {
+  createMockExcaliburHandler,
+  startMockExcaliburHttpServer,
+} from "../src/excalibur/mock-backend.js";
 import { createHttpApp } from "../src/http/app.js";
+
+function readZipEntries(zipBuf: Buffer): Map<string, Buffer> {
+  let eocdOffset = -1;
+  for (let i = zipBuf.length - 22; i >= Math.max(0, zipBuf.length - 65558); i--) {
+    if (zipBuf.readUInt32LE(i) === 0x06054b50) {
+      eocdOffset = i;
+      break;
+    }
+  }
+  if (eocdOffset === -1) {
+    throw new Error("Invalid ZIP: EOCD signature not found");
+  }
+
+  const totalEntries = zipBuf.readUInt16LE(eocdOffset + 10);
+  let cdOffset = zipBuf.readUInt32LE(eocdOffset + 16);
+  const entries = new Map<string, Buffer>();
+
+  for (let i = 0; i < totalEntries; i++) {
+    if (zipBuf.readUInt32LE(cdOffset) !== 0x02014b50) {
+      throw new Error("Invalid ZIP central directory header");
+    }
+    const method = zipBuf.readUInt16LE(cdOffset + 10);
+    const compSize = zipBuf.readUInt32LE(cdOffset + 20);
+    const nameLen = zipBuf.readUInt16LE(cdOffset + 28);
+    const extraLen = zipBuf.readUInt16LE(cdOffset + 30);
+    const commentLen = zipBuf.readUInt16LE(cdOffset + 32);
+    const localHeaderOffset = zipBuf.readUInt32LE(cdOffset + 42);
+    const name = zipBuf.subarray(cdOffset + 46, cdOffset + 46 + nameLen).toString("utf8");
+
+    if (zipBuf.readUInt32LE(localHeaderOffset) !== 0x04034b50) {
+      throw new Error(`Invalid ZIP local header for ${name}`);
+    }
+    const localNameLen = zipBuf.readUInt16LE(localHeaderOffset + 26);
+    const localExtraLen = zipBuf.readUInt16LE(localHeaderOffset + 28);
+    const dataStart = localHeaderOffset + 30 + localNameLen + localExtraLen;
+    const rawData = zipBuf.subarray(dataStart, dataStart + compSize);
+    const content = method === 8 ? inflateRawSync(rawData) : rawData;
+    entries.set(name, content);
+
+    cdOffset += 46 + nameLen + extraLen + commentLen;
+  }
+
+  return entries;
+}
+
+function assertInlineScriptsParse(html: string): void {
+  const $ = cheerio.load(html);
+  const inlineScripts: string[] = [];
+  $("script").each((_idx, el) => {
+    const attrs = el.attribs ?? {};
+    if (attrs.src) return;
+    if (attrs.type && attrs.type.toLowerCase() !== "text/javascript") return;
+    const code = $(el).html() ?? "";
+    if (code.trim()) {
+      inlineScripts.push(code);
+    }
+  });
+  expect(inlineScripts.length).toBeGreaterThan(0);
+  for (const script of inlineScripts) {
+    expect(() => new Function(script)).not.toThrow();
+  }
+}
 
 function makeExcaliburClient(readOnly = false): ExcaliburClient {
   return new ExcaliburClient({
@@ -120,6 +187,9 @@ async function completeOAuthPkceFlow(
   const authHtml = await getAuthRes.text();
   expect(authHtml).toContain("Connecter Excalibur");
   expect(authHtml).toContain("AES-256-GCM");
+  expect(authHtml).toContain("/api/test-connection");
+  expect(authHtml).toContain("WEBSERVICE.EXCALIBUR.APIKEY");
+  assertInlineScriptsParse(authHtml);
 
   const authRes = await fetch(asm.authorization_endpoint, {
     method: "POST",
@@ -179,6 +249,10 @@ describe("MCP Streamable HTTP + Landing + OAuth 2.1", () => {
       expect(landing.status).toBe(200);
       expect(landing.headers.get("content-type")).toContain("text/html");
       const html = await landing.text();
+      expect(html).toContain('id="onboarding"');
+      expect(html).toContain("/api/test-connection");
+      expect(html).toContain("/downloads/excalibur-mcp.mcpb");
+      expect(html).toContain("WEBSERVICE.EXCALIBUR.APIKEY");
       expect(html).toContain("ChatGPT");
       expect(html).toContain("Claude");
       expect(html).toContain("Gemini");
@@ -188,6 +262,7 @@ describe("MCP Streamable HTTP + Landing + OAuth 2.1", () => {
       expect(html).toContain("/mcp");
       expect(html).toContain("/mcp/demo");
       expect(html).toContain("calendly.com/webotit-ai/conseiller-webotit");
+      assertInlineScriptsParse(html);
 
       const health = await fetch(`${srv.baseUrl}/health`);
       expect(health.status).toBe(200);
@@ -438,6 +513,137 @@ describe("MCP Streamable HTTP + Landing + OAuth 2.1", () => {
       await client?.close().catch(() => undefined);
       await srv.close();
       await brokerBackend.close();
+    }
+  });
+
+  it("serves valid 1-click Claude Desktop .mcpb ZIP bundle at GET /downloads/excalibur-mcp.mcpb", async () => {
+    const srv = await startTestHttp({ authMode: "none" });
+    try {
+      const res = await fetch(`${srv.baseUrl}/downloads/excalibur-mcp.mcpb`);
+      expect(res.status).toBe(200);
+      expect(res.headers.get("content-disposition")).toContain("excalibur-mcp.mcpb");
+      const zipBuf = Buffer.from(await res.arrayBuffer());
+      expect(zipBuf.subarray(0, 4)).toEqual(Buffer.from([0x50, 0x4b, 0x03, 0x04]));
+
+      const entries = readZipEntries(zipBuf);
+      expect(entries.has("manifest.json")).toBe(true);
+      expect(entries.has("server/index.mjs")).toBe(true);
+
+      const manifest = JSON.parse(entries.get("manifest.json")!.toString("utf8")) as {
+        manifest_version: string;
+        name: string;
+        server: { entry_point: string };
+      };
+      expect(manifest.manifest_version).toBe("0.3");
+      expect(manifest.name).toBe("excalibur-mcp");
+      expect(manifest.server.entry_point).toBe("server/index.mjs");
+    } finally {
+      await srv.close();
+    }
+  });
+
+  it("tests live Excalibur connections via POST /api/test-connection with auto-detection and SSRF protection", async () => {
+    const srv = await startTestHttp({ authMode: "none" });
+    const mockServer = await startMockExcaliburHttpServer();
+
+    const { handler } = createMockExcaliburHandler();
+    const bearerServer = http.createServer((req, res) => {
+      if (req.headers.authorization !== "Bearer secret-key") {
+        res.writeHead(401, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ Statut: "KO", Erreur: "Unauthorized" }));
+        return;
+      }
+      handler(req, res);
+    });
+    await new Promise<void>((resolve) => {
+      bearerServer.listen(0, "127.0.0.1", () => resolve());
+    });
+    const bearerAddr = bearerServer.address() as AddressInfo;
+    const bearerBaseUrl = `http://127.0.0.1:${bearerAddr.port}/excalibur/ws`;
+
+    const previousLocalTest = process.env.EXCALIBUR_ALLOW_LOCAL_TEST;
+    try {
+      // 1. Live mock check with EXCALIBUR_ALLOW_LOCAL_TEST=true
+      process.env.EXCALIBUR_ALLOW_LOCAL_TEST = "true";
+      const okRes = await fetch(`${srv.baseUrl}/api/test-connection`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          baseUrl: mockServer.baseUrl,
+          apiKey: "secret-key-123",
+          idCloud: "PREMI",
+          entite: "TARIFICATEUR",
+        }),
+      });
+      expect(okRes.status).toBe(200);
+      const okText = await okRes.text();
+      expect(okText).not.toContain("secret-key-123");
+      const okJson = JSON.parse(okText) as {
+        ok: boolean;
+        webservicesCount: number;
+        entiteValid: boolean;
+      };
+      expect(okJson.ok).toBe(true);
+      expect(okJson.webservicesCount).toBe(9);
+      expect(okJson.entiteValid).toBe(true);
+
+      // 2. Auto-detection of Authorization: Bearer when apiKeyHeader is omitted
+      const autoRes = await fetch(`${srv.baseUrl}/api/test-connection`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          baseUrl: bearerBaseUrl,
+          apiKey: "secret-key",
+          idCloud: "PREMI",
+          entite: "TARIFICATEUR",
+        }),
+      });
+      expect(autoRes.status).toBe(200);
+      const autoText = await autoRes.text();
+      expect(autoText).not.toContain("secret-key");
+      const autoJson = JSON.parse(autoText) as {
+        ok: boolean;
+        detectedHeader: string;
+        detectedPrefix: string;
+        webservicesCount: number;
+        entiteValid: boolean;
+      };
+      expect(autoJson.ok).toBe(true);
+      expect(autoJson.detectedHeader).toBe("Authorization");
+      expect(autoJson.detectedPrefix).toBe("Bearer ");
+      expect(autoJson.webservicesCount).toBe(9);
+      expect(autoJson.entiteValid).toBe(true);
+
+      // 3. SSRF protection without EXCALIBUR_ALLOW_LOCAL_TEST
+      delete process.env.EXCALIBUR_ALLOW_LOCAL_TEST;
+      for (const blockedUrl of [
+        "http://169.254.169.254/latest",
+        "http://127.0.0.1:9999/excalibur/ws",
+        "http://192.168.1.10/excalibur/ws",
+      ]) {
+        const ssrfRes = await fetch(`${srv.baseUrl}/api/test-connection`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            baseUrl: blockedUrl,
+            apiKey: "secret-key",
+            idCloud: "PREMI",
+            entite: "TARIFICATEUR",
+          }),
+        });
+        expect(ssrfRes.status).toBe(400);
+        const ssrfJson = (await ssrfRes.json()) as { ok: boolean };
+        expect(ssrfJson.ok).toBe(false);
+      }
+    } finally {
+      if (previousLocalTest === undefined) {
+        delete process.env.EXCALIBUR_ALLOW_LOCAL_TEST;
+      } else {
+        process.env.EXCALIBUR_ALLOW_LOCAL_TEST = previousLocalTest;
+      }
+      await new Promise<void>((resolve) => bearerServer.close(() => resolve()));
+      await mockServer.close();
+      await srv.close();
     }
   });
 });

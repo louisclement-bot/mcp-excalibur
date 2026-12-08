@@ -1,15 +1,55 @@
-# Guide de connexion aux assistants IA (ChatGPT, Claude, Antigravity, Copilot Studio)
+# Guide de connexion aux assistants IA (ChatGPT, Claude, Antigravity, Microsoft Copilot)
 
-Connectez Excalibur à votre assistant IA **en moins de 2 minutes grâce au serveur hébergé**, ou déployez le connecteur en local sur votre poste.
+Connectez Excalibur à votre assistant IA **en moins de 3 minutes grâce au portail guidé**, au connecteur hébergé ou à l'extension 1-clic Claude Desktop `.mcpb`.
 
 ---
 
-## Quelle URL hébergée choisir ?
+## Avant de commencer : récupérer et tester vos 4 accès Excalibur
 
-| Endpoint hébergé | Usage |
+Pour connecter votre vrai cabinet Excalibur (en dehors du *Mode Démo*), il vous faut :
+1. **URL des webservices** (ex. `https://votre-instance.excalibur-cloud.fr/excalibur/ws`)
+2. **Clé API** (`WEBSERVICE.EXCALIBUR.APIKEY`)
+3. **IDCloud** (5 caractères)
+4. **Entité** (nom de la base de données Excalibur, ex. `TARIFICATEUR`)
+
+### Où trouver la clé API dans Excalibur V11 ?
+Dans Excalibur :  
+`Configuration → Paramétrage global → Global (Toutes entités) → Paramétrage registre → webservice.excalibur.apikey → WEBSERVICE.EXCALIBUR.APIKEY`
+
+### Tester vos accès en direct (Zéro stockage)
+Avant même de configurer ChatGPT ou Claude, vous pouvez vérifier vos 4 paramètres sur **[`https://mcp-excalibur.vercel.app/#onboarding`](https://mcp-excalibur.vercel.app/#onboarding)** (onglet *« Tester mes vrais accès Excalibur maintenant »*) ou directement dans l'écran `/oauth/authorize`.  
+L'endpoint **`POST /api/test-connection`** :
+- normalise automatiquement l'URL (`/excalibur/ws`),
+- auto-détecte le header HTTP de clé API (`X-API-Key`, `Authorization: Bearer`, `apikey`),
+- vérifie la validité de l'`IDCloud` et de l'`entite` en lecture seule,
+- **ne stocke jamais** ni ne renvoie votre clé API.
+
+### Vous n'avez pas encore vos accès ? Modèle d'email pour Net-Consult
+Copiez et envoyez cet email à votre interlocuteur Net-Consult International ou à votre informaticien :
+
+```text
+Objet : Demande d'accès Webservices API Excalibur (URL, IDCloud, Entité, Clé API)
+
+Bonjour,
+
+Dans le cadre de la connexion sécurisée de notre cabinet à notre assistant IA (connecteur open source Excalibur MCP en mode lecture seule), pourriez-vous nous communiquer ou confirmer nos 4 paramètres d'accès aux Webservices standards Excalibur :
+1. L'URL de base des webservices (ex. https://.../excalibur/ws)
+2. Notre IDCloud (code licence sur 5 caractères)
+3. Le nom de notre entité (base de données Excalibur)
+4. Notre clé API (WEBSERVICE.EXCALIBUR.APIKEY) ainsi que le header HTTP attendu (X-API-Key ou Authorization: Bearer)
+
+Bien cordialement,
+```
+
+---
+
+## Quelle méthode de connexion choisir ?
+
+| Méthode / URL | Usage |
 | :--- | :--- |
-| **`https://mcp-excalibur.vercel.app/mcp`** | **Connexion principale (OAuth 2.1 + Zero-Storage)**. Sur l'écran de connexion, choisissez soit le **Mode Démo immédiat** (sans identifiant), soit **Mon cabinet Excalibur** (vos identifiants sont chiffrés en AES-256-GCM dans votre jeton OAuth, jamais stockés en base). |
-| **`https://mcp-excalibur.vercel.app/mcp/demo`** | **Test instantané sans authentification** (données fictives de démonstration, idéal pour tester en 10 secondes depuis un client compatible HTTP sans OAuth). |
+| **`https://mcp-excalibur.vercel.app/mcp`** | **Connexion principale OAuth 2.1 + Zero-Storage** (ChatGPT, Claude.ai, Copilot Studio, Claude Code, Antigravity). Permet de choisir le **Mode Démo** ou **Mon cabinet Excalibur** (identifiants chiffrés AES-256-GCM uniquement dans votre jeton OAuth). |
+| **`https://mcp-excalibur.vercel.app/downloads/excalibur-mcp.mcpb`** | **Extension 1-clic Claude Desktop (Mac / Windows)**. Téléchargez, double-cliquez, renseignez vos paramètres dans la fenêtre Claude Desktop : zéro terminal, zéro fichier JSON. |
+| **`https://mcp-excalibur.vercel.app/mcp/demo`** | **Test instantané sans authentification** sur données fictives (`CABINET HORIZON COURTAGE SAS`, `ATELIER VAL DE SEINE SARL`, etc.). |
 
 ---
 
@@ -25,31 +65,35 @@ ChatGPT prend en charge nativement l'URL distante avec OAuth 2.1 + PKCE et les o
    - **Authentification** : `OAuth`
 4. Validez : ChatGPT ouvre automatiquement l'écran de connexion sécurisé Webotit/Excalibur.
    - Pour **tester tout de suite** : sélectionnez **Mode Démo immédiat** et cliquez sur **Autoriser**.
-   - Pour **connecter votre cabinet** : sélectionnez **Mon cabinet Excalibur**, saisissez votre URL Excalibur, clé API, `IDCloud` et `entite` (laissez *Mode Lecture Seule* coché par sécurité) puis validez.
+   - Pour **connecter votre cabinet** : sélectionnez **Mon cabinet Excalibur**, cliquez au besoin sur **Tester mes accès Excalibur** pour vérifier vos identifiants en direct, laissez *Mode Lecture Seule* coché par sécurité et validez.
 5. Dans une nouvelle conversation, activez le connecteur **Excalibur** et collez votre premier prompt (ex. *« Fais-moi une synthèse 360° du client ATELIER VAL DE SEINE »*).
 
 ---
 
-## 2. Claude.ai (Web / Mobile / Desktop Custom Connector — sans coder)
+## 2. Claude.ai (Web / Mobile — Custom Connector sans coder)
 
 1. Ouvrez **Claude.ai → Settings → Connectors → Add custom connector**.
 2. Saisissez :
    - **Nom** : `Excalibur`
    - **URL** : `https://mcp-excalibur.vercel.app/mcp`
 3. Cliquez sur **Connect** : l'écran d'autorisation OAuth 2.1 s'ouvre dans votre navigateur.
-4. Choisissez **Mode Démo immédiat** ou renseignez les accès API de votre cabinet Excalibur, puis confirmez.
+4. Choisissez **Mode Démo immédiat** ou saisissez les 4 accès de votre cabinet Excalibur (testables en 1 clic), puis confirmez.
 5. Activez le connecteur dans votre discussion ou dans un **Projet Claude** dédié à votre cabinet.
 
 ---
 
-## 3. Claude Desktop (macOS / Windows)
+## 3. Claude Desktop (Mac / Windows)
 
-### Option A — Via le connecteur Claude.ai (recommandé, zéro configuration)
-Si votre application Claude Desktop est connectée à votre compte Claude.ai, le connecteur ajouté en section 2 apparaît directement sans toucher de fichier JSON.
+### Option A — Extension 1-clic `.mcpb` (recommandée, zéro terminal)
+1. Téléchargez l'extension officielle : [`https://mcp-excalibur.vercel.app/downloads/excalibur-mcp.mcpb`](https://mcp-excalibur.vercel.app/downloads/excalibur-mcp.mcpb).
+2. **Double-cliquez** sur le fichier `excalibur-mcp.mcpb` : Claude Desktop l'installe automatiquement.
+3. Dans les réglages de l'extension, choisissez le mode démo (`mock_mode`) ou renseignez votre `base_url`, `api_key`, `id_cloud` et `entite` (gardez `read_only` activé).
 
-### Option B — En local via Stdio (`claude_desktop_config.json`)
-Si vous souhaitez exécuter le serveur localement sur votre poste après `npm run build` :
+### Option B — Via le connecteur Claude.ai
+Si votre application Claude Desktop est connectée à votre compte Claude.ai, le connecteur ajouté en section 2 apparaît directement.
 
+### Option C — En local via Stdio (`claude_desktop_config.json`)
+Pour les développeurs exécutant le dépôt localement après `npm run build` :  
 Éditez `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) ou `%APPDATA%\Claude\claude_desktop_config.json` (Windows) — modèle disponible dans [`examples/claude_desktop_config.json`](../examples/claude_desktop_config.json) :
 
 ```json
@@ -80,7 +124,7 @@ Redémarrez ensuite Claude Desktop.
 
 ## 4. Claude Code (CLI)
 
-### Option A — Serveur hébergé (zéro installation)
+### Option A — Serveur hébergé en 1 commande (zéro installation)
 ```bash
 # Avec OAuth 2.1 (Mode Démo ou votre cabinet Excalibur)
 claude mcp add --transport http excalibur https://mcp-excalibur.vercel.app/mcp
@@ -99,11 +143,11 @@ claude mcp add excalibur \
 
 ---
 
-## 5. Antigravity
+## 5. Antigravity & Gemini CLI
 
 Fichier de configuration MCP (`~/.gemini/config/mcp_config.json` ou via l'interface MCP de l'IDE — voir [`examples/antigravity.mcp_config.json`](../examples/antigravity.mcp_config.json)).
 
-### Option A — Distant hébergé (Streamable HTTP)
+### Option A — Distant hébergé (Streamable HTTP, sans installation)
 ```json
 {
   "mcpServers": {
@@ -137,21 +181,23 @@ Fichier de configuration MCP (`~/.gemini/config/mcp_config.json` ou via l'interf
 
 ## 6. Microsoft Copilot Studio
 
-Dans **Copilot Studio → Tools → Add a tool → Model Context Protocol (MCP)** :
+Dans **Copilot Studio → Outils (Tools) → Ajouter un outil (Add a tool) → Model Context Protocol (MCP)** :
 - **Transport** : `Streamable HTTP`
-- **URL** : `https://mcp-excalibur.vercel.app/mcp` *(ou `https://mcp-excalibur.vercel.app/mcp/demo` pour un prototype rapide sans authentification)*
+- **URL du serveur** : `https://mcp-excalibur.vercel.app/mcp` *(ou `https://mcp-excalibur.vercel.app/mcp/demo` pour un prototype rapide sans authentification)*
 - **Authentification** : `OAuth 2.0` (endpoints découverts automatiquement via `https://mcp-excalibur.vercel.app/.well-known/oauth-authorization-server`).
+- Validez puis publiez l'outil sur votre agent Copilot.
 
 ---
 
-## 7. Installer et utiliser les 5 Skills courtage (`skills/`)
+## 7. Installer et utiliser les 6 Skills courtage (`skills/`)
 
-Les 5 workflows prêts à l'emploi se trouvent dans le dossier [`skills/`](../skills) :
-- `excalibur-synthese-client`
-- `excalibur-gestion-sinistres`
-- `excalibur-suivi-impayes-quittances`
-- `excalibur-preparation-renouvellement`
-- `webotit-accompagnement-ia-courtier`
+Les 6 workflows prêts à l'emploi se trouvent dans le dossier [`skills/`](../skills) :
+1. `excalibur-onboarding-cabinet` — Onboarding pas-à-pas d'un cabinet Excalibur
+2. `excalibur-synthese-client` — Préparation de RDV client & vue 360°
+3. `excalibur-gestion-sinistres` — Audit sinistre + GED & email de relance pièces manquantes
+4. `excalibur-suivi-impayes-quittances` — Contrôle des impayés & relances graduées
+5. `excalibur-preparation-renouvellement` — Revue annuelle de portefeuille & renouvellement
+6. `webotit-accompagnement-ia-courtier` — Diagnostic maturité IA, formations OPCO & conformité RGPD/ACPR
 
 ### Dans Claude Code ou Antigravity (installation locale)
 Copiez les dossiers souhaités dans votre répertoire de skills utilisateur ou projet :
@@ -163,9 +209,9 @@ cp -R skills/* ~/.gemini/config/skills/
 mkdir -p ~/.claude/skills && cp -R skills/* ~/.claude/skills/
 ```
 
-### Dans ChatGPT (GPT personnalisé) ou Claude.ai (Projets)
-1. Ouvrez le fichier `SKILL.md` du workflow qui vous intéresse (par exemple [`skills/excalibur-synthese-client/SKILL.md`](../skills/excalibur-synthese-client/SKILL.md)).
-2. Copiez son contenu (hors en-tête YAML `--- ... ---`) dans les **Instructions du Projet Claude** ou dans les **Instructions de votre GPT personnalisé** dans ChatGPT, en activant le connecteur **Excalibur**.
+### Dans ChatGPT (GPT personnalisé), Copilot ou Claude.ai (Projets)
+1. Ouvrez le fichier `SKILL.md` du workflow souhaité (par exemple [`skills/excalibur-onboarding-cabinet/SKILL.md`](../skills/excalibur-onboarding-cabinet/SKILL.md)).
+2. Copiez son contenu (hors en-tête YAML `--- ... ---`) dans les **Instructions du Projet Claude**, les **Instructions de votre GPT personnalisé** dans ChatGPT, ou les instructions système de votre agent **Copilot**, en activant le connecteur **Excalibur**.
 
 ---
 
@@ -174,3 +220,4 @@ mkdir -p ~/.claude/skills && cp -R skills/* ~/.claude/skills/
 L'équipe **Webotit.ai** accompagne les cabinets de courtage (installation sécurisée, formations finançables OPCO, agents IA sur mesure) :
 - 📅 [Prendre rendez-vous avec un conseiller Webotit](https://calendly.com/webotit-ai/conseiller-webotit)
 - 🌐 [https://www.webotit.ai](https://www.webotit.ai)
+- ✉️ `louis-clement@webotit.ai`

@@ -515,6 +515,79 @@ export class McpOAuthProvider {
     button[type="submit"]:hover { background: var(--primary-hover); }
     .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
     details summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--primary); margin-top: 10px; }
+    .btn-secondary {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: background-color 160ms ease, border-color 160ms ease;
+    }
+    .btn-secondary:hover { background: rgba(56, 189, 248, 0.2); border-color: var(--primary); }
+    .btn-secondary:disabled { opacity: 0.6; cursor: wait; }
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #05070C;
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: border-color 160ms ease, background-color 160ms ease;
+    }
+    .btn-ghost:hover { border-color: var(--primary); background: #0B101B; }
+    .test-status {
+      margin-top: 10px;
+      padding: 11px 13px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .test-status.ok {
+      background: var(--green-bg);
+      color: var(--green-fg);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .test-status.err {
+      background: rgba(244, 63, 94, 0.12);
+      color: #FDA4AF;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+    .guide-box {
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .guide-content {
+      margin-top: 10px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .guide-content code {
+      color: var(--primary);
+      word-break: break-word;
+    }
+    .guide-link {
+      display: inline-block;
+      margin-top: 8px;
+      color: var(--gold);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .guide-link:hover { text-decoration: underline; }
     @media (max-width: 560px) {
       .mode-grid, .row-2 { grid-template-columns: 1fr; }
       .card { padding: 22px 18px; }
@@ -598,6 +671,23 @@ export class McpOAuthProvider {
             </div>
           </div>
         </details>
+        <button type="button" id="btnTestConnection" class="btn-secondary">Tester mes accès Excalibur</button>
+        <div id="testResult" class="test-status hidden" role="status" aria-live="polite"></div>
+        <details class="guide-box">
+          <summary>Où trouver mes 4 accès dans Excalibur ?</summary>
+          <div class="guide-content">
+            <p style="margin:0 0 8px;">
+              Dans Excalibur V11, ouvrez : <code>Configuration → Paramétrage global → Global → Paramétrage registre → WEBSERVICE.EXCALIBUR.APIKEY</code>.
+            </p>
+            <p style="margin:0 0 6px;">
+              S'il vous manque l'URL des webservices, l'IDCloud ou le code entité, demandez-les en 1 clic à Net-Consult :
+            </p>
+            <button type="button" id="btnCopyNetConsultEmail" class="btn-ghost">Copier l'email à envoyer à Net-Consult</button>
+            <div>
+              <a class="guide-link" href="https://calendly.com/webotit-ai/conseiller-webotit" target="_blank" rel="noopener noreferrer">Besoin d'un coup de main ? Réserver 30 min avec Webotit.ai</a>
+            </div>
+          </div>
+        </details>
       </div>
 
       ${passwordBlock}
@@ -645,6 +735,101 @@ export class McpOAuthProvider {
 
       radios.forEach(function (r) { r.addEventListener('change', syncMode); });
       syncMode();
+
+      var btnTest = document.getElementById('btnTestConnection');
+      var testResult = document.getElementById('testResult');
+      var apiKeyInput = document.getElementById('excaliburApiKey');
+      var headerInput = document.getElementById('excaliburApiKeyHeader');
+      var prefixInput = document.getElementById('excaliburApiKeyPrefix');
+      var testEndpoint = ${JSON.stringify(`${publicUrl}/api/test-connection`).replaceAll("<", "\\u003c")};
+
+      if (btnTest && testResult) {
+        btnTest.addEventListener('click', function () {
+          btnTest.disabled = true;
+          btnTest.textContent = 'Test en cours...';
+          testResult.className = 'test-status hidden';
+          testResult.textContent = '';
+
+          fetch(testEndpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              baseUrl: baseUrl.value,
+              apiKey: apiKeyInput.value,
+              idCloud: idCloud.value,
+              entite: entite.value,
+              apiKeyHeader: headerInput.value || 'auto',
+              apiKeyPrefix: prefixInput.value || ''
+            })
+          })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+              testResult.classList.remove('hidden');
+              if (data && data.ok) {
+                testResult.className = 'test-status ok';
+                testResult.textContent =
+                  'Connexion validée (' + data.webservicesCount + ' webservices détectés, ' +
+                  data.latencyMs + ' ms, header ' + data.detectedHeader + ').';
+                if (data.detectedBaseUrl) baseUrl.value = data.detectedBaseUrl;
+                if (data.detectedHeader) headerInput.value = data.detectedHeader;
+                if (typeof data.detectedPrefix === 'string') prefixInput.value = data.detectedPrefix;
+              } else {
+                testResult.className = 'test-status err';
+                var title = (data && data.title) ? data.title : 'Connexion impossible';
+                var msg = (data && data.message) ? data.message : 'Vérifiez vos paramètres Excalibur.';
+                var sug = (data && data.suggestion) ? ' ' + data.suggestion : '';
+                testResult.textContent = title + ' : ' + msg + sug;
+              }
+            })
+            .catch(function () {
+              testResult.className = 'test-status err';
+              testResult.textContent = 'Erreur réseau lors du test de connexion.';
+            })
+            .finally(function () {
+              btnTest.disabled = false;
+              btnTest.textContent = 'Tester mes accès Excalibur';
+            });
+        });
+      }
+
+      var btnCopyEmail = document.getElementById('btnCopyNetConsultEmail');
+      if (btnCopyEmail) {
+        var netConsultEmail = ${JSON.stringify(
+          [
+            "Objet : Activation des Webservices Standards Excalibur pour notre cabinet",
+            "",
+            "Bonjour,",
+            "",
+            "Nous souhaitons connecter notre environnement Excalibur à notre assistant IA via le protocole standard MCP (Webservices Excalibur).",
+            "Pourriez-vous nous communiquer ou confirmer les 4 paramètres suivants pour notre cabinet :",
+            "1. L'URL HTTPS de base des webservices Excalibur (ex : https://.../excalibur/ws)",
+            "2. Notre IDCloud (5 caractères)",
+            "3. Le code Entité / base de données cible",
+            "4. La clé API configurée dans le registre WEBSERVICE.EXCALIBUR.APIKEY (ainsi que le nom du header HTTP attendu, ex : X-API-Key)",
+            "",
+            "Merci beaucoup pour votre aide.",
+          ].join("\n")
+        ).replaceAll("<", "\\u003c")};
+
+        btnCopyEmail.addEventListener('click', function () {
+          var original = btnCopyEmail.textContent;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(netConsultEmail).then(function () {
+              btnCopyEmail.textContent = 'Email copié ✓';
+              setTimeout(function () { btnCopyEmail.textContent = original; }, 2200);
+            });
+          } else {
+            var ta = document.createElement('textarea');
+            ta.value = netConsultEmail;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            btnCopyEmail.textContent = 'Email copié ✓';
+            setTimeout(function () { btnCopyEmail.textContent = original; }, 2200);
+          }
+        });
+      }
     })();
   </script>
 </body>

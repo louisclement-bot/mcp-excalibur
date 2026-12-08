@@ -1,20 +1,27 @@
 # mcp-excalibur
 
-> **Connectez Excalibur (Net-Consult International) à ChatGPT, Claude et Antigravity en 2 minutes — sans écrire une ligne de code.**
+> **Connectez Excalibur (Net-Consult International) à ChatGPT, Claude, Gemini et Microsoft Copilot en 2 minutes — sans écrire une ligne de code.**
 >
-> *English summary: Open-source Model Context Protocol (MCP) server for Excalibur insurance brokerage Webservices (`v20260727`), supporting hosted OAuth 2.1 Zero-Storage (`https://mcp-excalibur.vercel.app/mcp`), instant no-auth demo (`https://mcp-excalibur.vercel.app/mcp/demo`), local Stdio, and Docker self-hosting. Built and maintained by [Webotit.ai](https://www.webotit.ai).*
+> *English summary: Open-source Model Context Protocol (MCP) server for Excalibur insurance brokerage Webservices (`v20260727`), featuring an interactive 3-step broker onboarding portal (`https://mcp-excalibur.vercel.app`), zero-storage live Excalibur connection tester (`POST /api/test-connection`), 1-click Claude Desktop `.mcpb` bundle (`/downloads/excalibur-mcp.mcpb`), hosted OAuth 2.1 (`/mcp`), instant demo (`/mcp/demo`), local Stdio, and Docker self-hosting. Built and maintained by [Webotit.ai](https://www.webotit.ai).*
 
 ---
 
 ## Démarrage en 2 minutes (sans installation)
 
-Le serveur MCP hébergé par **Webotit.ai** est accessible immédiatement :
+Le portail hébergé par **Webotit.ai** réunit tout le nécessaire pour démarrer immédiatement, avec ou sans équipe technique :
 
-| Mode | URL MCP à copier | Usage recommandé |
+| Accès hébergé | URL | Usage recommandé |
 | :--- | :--- | :--- |
-| **Cabinet Excalibur ou Démo (OAuth 2.1)** | `https://mcp-excalibur.vercel.app/mcp` | **Recommandé** — ChatGPT, Claude.ai, Antigravity. Choisissez à la connexion le *Mode Démo* ou renseignez vos identifiants Excalibur (chiffrés à la volée, zéro stockage). |
+| **Portail & Assistant d'onboarding 3 étapes** | `https://mcp-excalibur.vercel.app/#onboarding` | **Point d'entrée guidé** — testez vos accès Excalibur en direct (`POST /api/test-connection`), copiez l'email pour Net-Consult ou branchez ChatGPT / Claude / Gemini / Copilot. |
+| **Connecteur OAuth 2.1 (Démo ou Cabinet)** | `https://mcp-excalibur.vercel.app/mcp` | **Recommandé** — ChatGPT, Claude.ai, Copilot Studio, Claude Code, Antigravity. Choisissez le *Mode Démo* ou saisissez vos accès Excalibur (chiffrés à la volée, zéro stockage). |
+| **Extension 1-clic Claude Desktop (`.mcpb`)** | `https://mcp-excalibur.vercel.app/downloads/excalibur-mcp.mcpb` | **Zéro terminal sur Mac / Windows** — téléchargez le bundle, double-cliquez pour l'installer dans Claude Desktop et renseignez vos accès dans l'interface. |
 | **Test instantané (sans authentification)** | `https://mcp-excalibur.vercel.app/mcp/demo` | Découverte immédiate sur un portefeuille fictif de démonstration (`CABINET HORIZON COURTAGE SAS`, `ATELIER VAL DE SEINE SARL`, etc.). |
-| **Portail guidé & configurateur** | `https://mcp-excalibur.vercel.app` | Page d'accueil pas-à-pas avec onglets ChatGPT / Claude / Antigravity et prompts prêts à l'emploi. |
+
+### En ligne de commande (Claude Code) en 1 seconde
+
+```bash
+claude mcp add --transport http excalibur https://mcp-excalibur.vercel.app/mcp
+```
 
 👉 Consultez le guide détaillé client par client : [`docs/CLIENTS.md`](docs/CLIENTS.md).
 
@@ -22,7 +29,7 @@ Le serveur MCP hébergé par **Webotit.ai** est accessible immédiatement :
 
 ## Prompt prêt à copier (1 clic pour démarrer)
 
-Une fois le connecteur `Excalibur` ajouté dans **ChatGPT** ou **Claude**, copiez-collez ce prompt pour tester votre assistant en conditions réelles :
+Une fois le connecteur `Excalibur` ajouté dans **ChatGPT**, **Claude**, **Gemini** ou **Copilot**, copiez-collez ce prompt pour tester votre assistant en conditions réelles :
 
 ```text
 Fais-moi une synthèse 360° du client "ATELIER VAL DE SEINE" dans Excalibur :
@@ -36,12 +43,26 @@ Fais-moi une synthèse 360° du client "ATELIER VAL DE SEINE" dans Excalibur :
 
 ---
 
+## Assistant d'onboarding courtier & Testeur de connexion en direct
+
+Sur [`https://mcp-excalibur.vercel.app/#onboarding`](https://mcp-excalibur.vercel.app/#onboarding) (ainsi que dans `/oauth/authorize`), un assistant interactif en **3 étapes** accompagne les courtiers :
+
+1. **Vos accès Excalibur** :
+   - **Mode Démo immédiat** (sans clé API).
+   - **Testeur de connexion en direct (`POST /api/test-connection`)** : vérifie vos 4 accès (`URL Excalibur`, `Clé API`, `IDCloud`, `Entité`) en temps réel et **sans aucun stockage** (la clé API n'est jamais enregistrée ni renvoyée). L'outil normalise automatiquement `/excalibur/ws`, détecte le bon header HTTP (`X-API-Key`, `Authorization: Bearer`, `apikey`), valide l'`IDCloud` et l'`entite`, et applique une protection SSRF stricte (`HTTPS` requis).
+   - **Pas encore vos accès ?** : chemin exact dans Excalibur V11 (`Configuration → Paramétrage global → Global → Paramétrage registre → WEBSERVICE.EXCALIBUR.APIKEY`) et **modèle d'email prêt à copier** pour Net-Consult ou votre informaticien.
+2. **Brancher votre IA** : configuration guidée pour **ChatGPT**, **Claude.ai**, **Claude Desktop (`.mcpb`)**, **Microsoft Copilot Studio**, **Gemini / Antigravity / Claude Code**.
+3. **Lancer votre premier test** : prompt clé en main pour auditer un dossier client complet.
+
+---
+
 ## Skills métier courtage inclus (`skills/`)
 
-Ce dépôt inclut **5 skills IA prêts à l'emploi** pour standardiser les workflows quotidiens de votre cabinet (compatibles Claude Code, Antigravity, et copiables dans vos Projets Claude / GPTs personnalisés) :
+Ce dépôt inclut **6 skills IA prêts à l'emploi** pour standardiser l'onboarding et les workflows quotidiens de votre cabinet (compatibles Claude Code, Antigravity, et copiables dans vos Projets Claude / GPTs personnalisés) :
 
 | Skill | Cas d'usage courtier | Outils Excalibur mobilisés | Fichier |
 | :--- | :--- | :--- | :--- |
+| **Onboarding Cabinet Excalibur** | Guide pas-à-pas sans code : prérequis V11, clé API, email Net-Consult, `/mcp` / `.mcpb`, lecture seule et tests | `excalibur_list_webservices`, `excalibur_search_assures`, `excalibur_get_dossier_client_360` | [`skills/excalibur-onboarding-cabinet/SKILL.md`](skills/excalibur-onboarding-cabinet/SKILL.md) |
 | **Synthèse Client 360°** | Préparation de RDV client, alerte impayés, sinistres et échéances proches | `excalibur_search_assures`, `excalibur_get_dossier_client_360`, `excalibur_get_flotte_aliments`, `excalibur_get_ged_fichiers` | [`skills/excalibur-synthese-client/SKILL.md`](skills/excalibur-synthese-client/SKILL.md) |
 | **Gestion & Audit Sinistres** | Audit d'un dossier sinistre + GED et rédaction d'un brouillon d'email de relance pièces manquantes | `excalibur_get_sinistres`, `excalibur_get_contrats`, `excalibur_get_ged_dossiers`, `excalibur_get_ged_fichiers` | [`skills/excalibur-gestion-sinistres/SKILL.md`](skills/excalibur-gestion-sinistres/SKILL.md) |
 | **Suivi Impayés & Quittances** | Tableau priorisé des impayés par ancienneté/montant et relances graduées (jusqu'à L113-3) | `excalibur_search_assures`, `excalibur_get_quittances`, `excalibur_get_contrats` | [`skills/excalibur-suivi-impayes-quittances/SKILL.md`](skills/excalibur-suivi-impayes-quittances/SKILL.md) |
@@ -54,11 +75,12 @@ Ce dépôt inclut **5 skills IA prêts à l'emploi** pour standardiser les workf
 
 La confidentialité des données assurés et des accès Excalibur est au cœur de l'architecture :
 
-- **Zero-Storage chiffré (AES-256-GCM)** : sur l'endpoint hébergé `/mcp`, vos identifiants Excalibur (`baseUrl`, `apiKey`, `IDCloud`, `entite`) ne sont **jamais enregistrés dans une base de données**. Ils sont chiffrés côté serveur avec **AES-256-GCM** et encapsulés uniquement dans votre jeton de session OAuth 2.1 éphémère (PKCE `S256` + JWT signé HMAC-SHA256).
-- **Mode Lecture Seule strict (`EXCALIBUR_READ_ONLY=true`)** : actif par défaut sur l'écran d'autorisation OAuth pour les cabinets. Ce mode garantit une double barrière :
+- **Zero-Storage chiffré (AES-256-GCM)** : sur l'endpoint hébergé `/mcp` comme sur le testeur `/api/test-connection`, vos identifiants Excalibur (`baseUrl`, `apiKey`, `IDCloud`, `entite`) ne sont **jamais enregistrés dans une base de données**. En mode OAuth, ils sont chiffrés côté serveur avec **AES-256-GCM** et encapsulés uniquement dans votre jeton de session OAuth 2.1 éphémère (PKCE `S256` + JWT signé HMAC-SHA256).
+- **Mode Lecture Seule strict (`EXCALIBUR_READ_ONLY=true`)** : actif par défaut sur l'écran d'autorisation OAuth et dans le bundle `.mcpb`. Ce mode garantit une double barrière :
   1. Aucun outil d'écriture n'est exposé dans le catalogue MCP de l'assistant.
   2. Le client HTTP interne bloque toute requête Excalibur avec `action: 2` (Créer) ou `action: 3` (Modifier).
 - **Aucune suppression possible** : l'API standard Excalibur n'expose aucune opération `DELETE`.
+- **Protection SSRF stricte sur `/api/test-connection`** : impose `HTTPS` et bloque toute adresse locale ou réseau privé (`localhost`, `127.0.0.0/8`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `169.254.0.0/16`, `.local`, `.internal`).
 - **Auto-hébergement souverain (Docker / Node.js)** : chaque cabinet ou DSI peut déployer `mcp-excalibur` sur son propre serveur privé en quelques minutes (voir la section Déploiement ci-dessous).
 
 ---
@@ -102,7 +124,7 @@ Spécification technique complète de l'API Excalibur (*v20260727*) : [`docs/EXC
 
 ---
 
-## Installation locale & Auto-hébergement (Développeurs / DSI)
+## Installation locale, bundle `.mcpb` & Auto-hébergement (Développeurs / DSI)
 
 ### Prérequis
 - Node.js `>= 20`
@@ -114,13 +136,15 @@ npm install
 npm run build
 ```
 
+`npm run build` compile le serveur TypeScript et génère automatiquement l'extension Claude Desktop autonome `dist/excalibur-mcp.mcpb` via `scripts/build-mcpb.mjs` (servie sur `GET /downloads/excalibur-mcp.mcpb`).
+
 ### 1. Tester en mode Sandbox / Mock (sans accès Excalibur)
 
 ```bash
 # Transport Stdio (Claude Desktop / Antigravity)
 EXCALIBUR_MOCK_MODE=true npm run start:stdio
 
-# Transport Streamable HTTP (http://127.0.0.1:3000/mcp et /mcp/demo)
+# Transport Streamable HTTP (http://127.0.0.1:3000/mcp, /mcp/demo et /api/test-connection)
 EXCALIBUR_MOCK_MODE=true npm run start:http
 ```
 
@@ -140,7 +164,7 @@ EXCALIBUR_CALL_MODE=endpoint
 EXCALIBUR_READ_ONLY=true
 ```
 
-> **Note sur le header de la clé API** : la documentation Excalibur *v20260727* mentionne le paramètre registre `WEBSERVICE.EXCALIBUR.APIKEY`. Par défaut, ce serveur envoie `X-API-Key: <clé>`. Ajustez `EXCALIBUR_API_KEY_HEADER` et `EXCALIBUR_API_KEY_PREFIX` (ex. `"Bearer "`) si votre instance utilise un autre format.
+> **Note sur le header de la clé API** : la documentation Excalibur *v20260727* mentionne le paramètre registre `WEBSERVICE.EXCALIBUR.APIKEY`. Par défaut, ce serveur envoie `X-API-Key: <clé>`. Ajustez `EXCALIBUR_API_KEY_HEADER` et `EXCALIBUR_API_KEY_PREFIX` (ex. `"Bearer "`) si votre instance utilise un autre format — ou utilisez `/api/test-connection` pour le détecter automatiquement.
 
 ### 3. Déploiement Docker (auto-hébergement privé)
 

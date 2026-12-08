@@ -1,14 +1,32 @@
 import { createHash, timingSafeEqual } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import cors from "cors";
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
 import type { ExcaliburConfig, HttpServerConfig } from "../config.js";
 import { ExcaliburClient } from "../excalibur/client.js";
 import { createExcaliburMcpServer } from "../mcp/server.js";
+import { testExcaliburConnection } from "./connection-tester.js";
 import { renderLandingPage } from "./landing.js";
 import { McpOAuthProvider, resolvePublicUrl } from "./oauth.js";
 
 const GITHUB_URL = "https://github.com/louisclement-bot/mcp-excalibur";
+const MODULE_DIR = dirname(fileURLToPath(import.meta.url));
+
+function resolveMcpbBundlePath(): string | null {
+  const candidates = [
+    resolve(process.cwd(), "dist", "excalibur-mcp.mcpb"),
+    resolve(MODULE_DIR, "../../dist/excalibur-mcp.mcpb"),
+  ];
+  for (const candidate of candidates) {
+    if (existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  return null;
+}
 
 function safeTokenMatch(a: string, b: string): boolean {
   const ha = createHash("sha256").update(a).digest();
@@ -114,6 +132,43 @@ export function createHttpApp(
       readOnly: client.config.readOnly,
       authMode: httpConfig.authMode,
     });
+  });
+
+  app.post("/api/test-connection", async (req: Request, res: Response) => {
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const outcome = await testExcaliburConnection({
+      baseUrl: typeof body.baseUrl === "string" ? body.baseUrl : undefined,
+      apiKey: typeof body.apiKey === "string" ? body.apiKey : undefined,
+      idCloud: typeof body.idCloud === "string" ? body.idCloud : undefined,
+      entite: typeof body.entite === "string" ? body.entite : undefined,
+      apiKeyHeader:
+        typeof body.apiKeyHeader === "string" ? body.apiKeyHeader : undefined,
+      apiKeyPrefix:
+        typeof body.apiKeyPrefix === "string" ? body.apiKeyPrefix : undefined,
+      callMode: typeof body.callMode === "string" ? body.callMode : undefined,
+    });
+    res.status(outcome.httpStatus).json(outcome.result);
+  });
+
+  app.get("/downloads/excalibur-mcp.mcpb", (_req: Request, res: Response) => {
+    const bundlePath = resolveMcpbBundlePath();
+    if (!bundlePath) {
+      res.status(404).json({
+        error: "not_found",
+        message: "Le bundle .mcpb n'est pas disponible (exécutez npm run build).",
+      });
+      return;
+    }
+    const content = readFileSync(bundlePath);
+    res
+      .status(200)
+      .setHeader("Content-Type", "application/octet-stream")
+      .setHeader(
+        "Content-Disposition",
+        'attachment; filename="excalibur-mcp.mcpb"'
+      )
+      .setHeader("Cache-Control", "public, max-age=300")
+      .send(content);
   });
 
   let oauthProvider: McpOAuthProvider | undefined;

@@ -14,6 +14,7 @@ const FORBIDDEN_PATTERNS = [
 ];
 
 const EXPECTED_SKILLS = [
+  "excalibur-onboarding-cabinet",
   "excalibur-synthese-client",
   "excalibur-gestion-sinistres",
   "excalibur-suivi-impayes-quittances",
@@ -43,10 +44,12 @@ describe("Open-source privacy & skills audit", () => {
     const targets = [
       "src",
       "api",
+      "scripts",
       "skills",
       "docs",
       "examples",
       "README.md",
+      "DESIGN.md",
       ".gitignore",
     ];
     const files = targets.flatMap((t) => collectFiles(join(ROOT, t)));
@@ -76,7 +79,7 @@ describe("Open-source privacy & skills audit", () => {
     expect(excludesSource).toBe(true);
   });
 
-  it("includes all 5 brokerage skills with valid YAML frontmatter and Webotit links", () => {
+  it("includes all 6 brokerage skills with valid YAML frontmatter and Webotit links", () => {
     for (const skill of EXPECTED_SKILLS) {
       const skillPath = join(ROOT, "skills", skill, "SKILL.md");
       expect(existsSync(skillPath), `Missing ${skillPath}`).toBe(true);

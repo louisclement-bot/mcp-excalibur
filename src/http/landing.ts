@@ -21,7 +21,8 @@ interface UsageScenario {
 
 /**
  * Generates the futuristic AI landing page (Lumen Vault / Three.js)
- * tailored for non-technical French insurance brokers.
+ * with interactive 3-step broker onboarding, live connection test,
+ * and 1-click Claude Desktop .mcpb download.
  */
 export function renderLandingPage(opts: {
   publicUrl: string;
@@ -31,66 +32,105 @@ export function renderLandingPage(opts: {
   const baseUrl = normalizeBaseUrl(opts.publicUrl || "https://mcp-excalibur.vercel.app");
   const mcpUrl = `${baseUrl}/mcp`;
   const mcpDemoUrl = `${baseUrl}/mcp/demo`;
+  const mcpbPath = "/downloads/excalibur-mcp.mcpb";
+  const mcpbUrl = `${baseUrl}${mcpbPath}`;
   const githubUrl =
     opts.githubUrl.trim() || "https://github.com/louisclement-bot/mcp-excalibur";
 
   const safeMcpUrl = escapeHtml(mcpUrl);
   const safeMcpDemoUrl = escapeHtml(mcpDemoUrl);
+  const safeMcpbPath = escapeHtml(mcpbPath);
   const safeGithubUrl = escapeHtml(githubUrl);
 
   const calendlyUrl = "https://calendly.com/webotit-ai/conseiller-webotit";
   const webotitUrl = "https://www.webotit.ai";
   const contactEmail = "louis-clement@webotit.ai";
 
+  const claudeCodeCmd = `claude mcp add --transport http excalibur ${mcpUrl}`;
+
   const promptsByAssistant = {
-    all: `Aide-moi à connecter mon logiciel de courtage Excalibur à mon assistant IA (ChatGPT, Claude, Gemini ou Microsoft Copilot) grâce au connecteur hébergé par Webotit.ai :
+    all: `Aide-moi à connecter mon logiciel de courtage Excalibur à mon assistant IA grâce au connecteur hébergé par Webotit.ai :
 
-1. Guide-moi pas à pas en français simple (je ne suis pas informaticien) selon l'outil que j'utilise :
-   - Sur ChatGPT ou Claude (web / desktop) : dans Paramètres -> Connecteurs -> Ajouter un connecteur personnalisé, je dois coller l'URL sécurisée : ${mcpUrl} (ou ${mcpDemoUrl} pour tester immédiatement en mode démo sans identifiant).
-   - Sur Microsoft Copilot (Copilot Studio / Microsoft 365) : dans Outils -> Ajouter un outil -> Model Context Protocol (MCP) en mode Streamable HTTP, je dois coller l'URL : ${mcpUrl} (ou ${mcpDemoUrl} en mode démo).
-   - Sur Gemini / Antigravity / Claude Code : installe et configure le connecteur open source depuis ${githubUrl} avec les 5 skills métier courtier du dossier skills/.
+1. Si tu es un assistant agentique (Claude Code, Antigravity, Gemini CLI ou Cursor), exécute directement la configuration distante sans cloner le dépôt :
+   - Claude Code : exécute \`${claudeCodeCmd}\`
+   - Antigravity / Cursor / Gemini CLI : ajoute dans ma configuration MCP le serveur distant \`excalibur\` en mode HTTP avec l'URL : ${mcpUrl}
 
-2. Une fois connecté, vérifie d'abord la connexion (mode Démo ou mon cabinet Excalibur), puis affiche la synthèse 360° d'un premier assuré (contrats actifs, quittances impayées, sinistres et pièces GED).
+2. Si tu es un chat web (ChatGPT, Claude.ai ou Copilot), guide-moi en 3 clics en français simple (je ne suis pas informaticien) :
+   - ChatGPT / Claude.ai : Paramètres -> Connecteurs -> Créer / Ajouter un connecteur personnalisé, puis coller : ${mcpUrl} (ou ${mcpDemoUrl} pour tester sans identifiant).
+   - Claude Desktop (Mac / Windows) : télécharger et double-cliquer sur l'extension 1-clic ${mcpbUrl}
+   - Microsoft Copilot Studio : Outils -> Ajouter un outil -> MCP -> Streamable HTTP avec l'URL : ${mcpUrl}
 
-3. Indique-moi enfin comment Webotit.ai (formations IA finançables OPCO et projets IA sur mesure pour courtiers) peut faire gagner du temps à mon cabinet.`,
+3. Une fois connecté, vérifie d'abord la connexion (Mode Démo ou mon cabinet Excalibur), puis affiche la synthèse 360° d'un premier assuré (contrats actifs, quittances impayées, sinistres et GED).`,
 
     chatgpt: `Aide-moi à connecter mon logiciel de courtage Excalibur à ChatGPT grâce au connecteur gratuit Webotit.ai :
 
-1. Explique-moi simplement comment ajouter le connecteur dans ChatGPT :
-   - Ouvrir Paramètres -> Connecteurs (activer le Mode Développeur si demandé) -> Créer un connecteur.
-   - Coller l'URL : ${mcpUrl} (pour choisir entre le Mode Démo immédiat et les clés de mon cabinet Excalibur) ou ${mcpDemoUrl} pour tester directement sans mot de passe.
+1. Rappelle-moi les 3 clics simples dans ChatGPT (sans aucune compétence technique) :
+   - Ouvrir Paramètres -> Connecteurs (activer le Mode Développeur si demandé) -> Créer.
+   - Coller l'URL sécurisée : ${mcpUrl} (pour choisir le Mode Démo ou saisir les clés de mon cabinet Excalibur), ou ${mcpDemoUrl} pour un test direct sans connexion.
+   - Dans l'écran d'autorisation Webotit, cliquer sur Mode Démo ou renseigner mes 4 accès Excalibur.
 
-2. Dès que le connecteur est actif, vérifie la connexion puis fais-moi la synthèse 360° d'un assuré (contrats, échéances, quittances impayées et sinistres en cours).
+2. Dès que le connecteur est actif, vérifie le statut de connexion puis affiche la fiche 360° d'un assuré (contrats actifs, échéances, quittances impayées et sinistres en cours).
 
-3. Propose-moi ensuite 3 cas d'usage quotidiens pour mon cabinet et rappelle comment approfondir avec Webotit.ai (formations IA OPCO).`,
+3. Propose-moi ensuite 3 usages quotidiens pour mon cabinet et rappelle comment approfondir avec Webotit.ai (formations IA finançables OPCO).`,
 
-    claude: `Aide-moi à connecter mon logiciel de courtage Excalibur à Claude (Claude.ai ou Claude Desktop) grâce au connecteur Webotit.ai :
+    claude: `Aide-moi à connecter mon logiciel de courtage Excalibur à Claude grâce au connecteur Webotit.ai :
 
-1. Rappelle-moi les 3 clics pour l'ajouter dans Claude :
-   - Ouvrir Paramètres -> Connecteurs -> Ajouter un connecteur personnalisé.
-   - Nom : Excalibur | URL : ${mcpUrl}
-   - Dans l'écran de connexion sécurisé, choisir le Mode Démo immédiat (zéro identifiant) ou saisir les accès Webservices de mon cabinet.
+1. Selon l'application que j'utilise :
+   - Si tu es Claude Code, exécute directement la commande :
+     ${claudeCodeCmd}
+   - Si tu es Claude Desktop (Mac / Windows), indique-moi de télécharger et double-cliquer sur le module 1-clic : ${mcpbUrl}
+   - Si tu es Claude.ai (Web), guide-moi en 3 clics : Paramètres -> Connecteurs -> Ajouter un connecteur personnalisé, nommer « Excalibur » et coller l'URL : ${mcpUrl}
 
-2. Dès que tu as accès aux outils Excalibur, vérifie le statut de connexion et présente la fiche 360° d'un client du portefeuille (contrats, impayés, sinistres, GED).
+2. Une fois connecté, vérifie le statut (Mode Démo ou mon cabinet) et présente la synthèse 360° d'un assuré du portefeuille (contrats, impayés, sinistres, pièces GED).`,
 
-3. Active également les bonnes pratiques de courtage (préparation de RDV, relance pièces sinistres, suivi quittances).`,
+    gemini: `Aide-moi à connecter mon logiciel de courtage Excalibur à Gemini ou Antigravity grâce au connecteur Webotit.ai :
 
-    gemini: `Aide-moi à configurer le connecteur Excalibur avec Gemini / Antigravity grâce au projet open source Webotit.ai :
+1. Si tu es dans Antigravity ou Gemini CLI, configure directement le serveur MCP distant \`excalibur\` sans rien cloner :
+   {
+     "mcpServers": {
+       "excalibur": {
+         "httpUrl": "${mcpUrl}"
+       }
+     }
+   }
+   (Ou utilise ${mcpDemoUrl} pour tester immédiatement en Mode Démo sans authentification.)
 
-1. Si tu es dans un assistant local (Antigravity / Gemini CLI), clone ${githubUrl}, exécute npm install puis npm run build, configure le serveur MCP excalibur (en mode démo lecture seule par défaut) et charge les 5 skills courtier du dossier skills/.
-2. Si tu es dans une interface web Gemini ou compatible MCP distant, utilise l'endpoint Streamable HTTP : ${mcpUrl} (ou ${mcpDemoUrl} pour la démo immédiate).
-3. Vérifie ensuite que la connexion répond et présente la synthèse 360° d'un premier assuré avec ses contrats, quittances impayées et sinistres.`,
+2. Si tu es dans une interface web Gemini compatible MCP, guide-moi pour ajouter l'URL distante : ${mcpUrl}
+
+3. Dès que les outils Excalibur sont disponibles, vérifie la connexion et présente la synthèse 360° d'un premier assuré (contrats, quittances impayées et sinistres).`,
 
     copilot: `Aide-moi à connecter mon logiciel de courtage Excalibur à Microsoft Copilot (Copilot Studio / Microsoft 365) grâce au connecteur Webotit.ai :
 
-1. Rappelle-moi les étapes simples dans Copilot Studio :
+1. Rappelle-moi les 3 étapes simples dans Copilot Studio :
    - Ouvrir mon agent Copilot -> Outils (Tools) -> Ajouter un outil -> Model Context Protocol (MCP).
-   - Choisir le transport Streamable HTTP et coller l'URL : ${mcpUrl} (avec authentification OAuth 2.0 pour choisir le Mode Démo ou les clés de mon cabinet Excalibur), ou ${mcpDemoUrl} pour tester sans authentification.
+   - Sélectionner le transport Streamable HTTP et coller l'URL : ${mcpUrl} (avec OAuth 2.0 pour choisir le Mode Démo ou les clés de mon cabinet Excalibur), ou ${mcpDemoUrl} pour tester directement en Mode Démo.
 
-2. Une fois l'outil MCP actif, vérifie la connexion et présente la synthèse 360° d'un assuré du portefeuille (contrats actifs, échéances, quittances impayées, sinistres et pièces GED).
-
-3. Propose-moi ensuite 3 usages concrets pour mon cabinet et rappelle comment Webotit.ai accompagne les courtiers (formations IA finançables OPCO et agents sur mesure).`,
+2. Une fois l'outil MCP actif, vérifie la connexion et présente la synthèse 360° d'un assuré du portefeuille (contrats actifs, échéances, quittances impayées, sinistres et GED).`,
   };
+
+  const netConsultEmail = `Objet : Demande d'activation et d'accès Webservices Standards Excalibur (V11)
+
+Bonjour,
+
+Nous souhaitons connecter notre logiciel Excalibur (en mode lecture seule dans un premier temps) à notre assistant IA via le connecteur open source standard Excalibur MCP.
+
+Pourriez-vous nous communiquer nos paramètres d'accès aux Webservices standards Excalibur V11 (registre WEBSERVICE.EXCALIBUR.APIKEY) :
+1. L'URL d'accès aux webservices (ex. https://.../excalibur/ws)
+2. Notre identifiant IDCloud (5 caractères)
+3. Notre code Entité
+4. Notre clé API (API Key) ainsi que le nom du header HTTP attendu (ex. X-API-Key ou Authorization Bearer)
+
+Nous confirmons que l'Extranet Client V11 est bien utilisé dans notre environnement.
+
+Merci par avance pour votre retour,
+Cordialement,`;
+
+  const step3TestPrompt = `Bonjour ! Vérifie d'abord la connexion à Excalibur et précise si nous sommes en Mode Démo ou sur les données réelles de mon cabinet.
+Ensuite, recherche un assuré du portefeuille (par exemple « Atelier Val de Seine » en mode démo) et présente :
+1. Sa fiche synthétique et ses contrats actifs (compagnie, échéance, prime, fractionnement)
+2. Les quittances impayées ou à surveiller
+3. Les sinistres ouverts et les pièces disponibles en GED
+4. Trois actions concrètes pour gagner du temps dès aujourd'hui.`;
 
   const scenarios: UsageScenario[] = [
     {
@@ -156,7 +196,7 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
     .join("\n");
 
   const modeNotice = opts.demoMode
-    ? "Instance publique hébergée par Webotit.ai, prête en mode Démo ou avec vos clés Excalibur."
+    ? "Instance publique hébergée par Webotit.ai, prête en Mode Démo ou avec vos clés Excalibur."
     : "Instance connectée prête pour ChatGPT, Claude, Gemini et Copilot.";
 
   const serializedAssistantPrompts = JSON.stringify(promptsByAssistant).replaceAll(
@@ -164,14 +204,18 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
     "\\u003c"
   );
   const serializedScenarios = JSON.stringify(scenarios).replaceAll("<", "\\u003c");
+  const serializedUrls = JSON.stringify({ mcpUrl, mcpDemoUrl, mcpbUrl, claudeCodeCmd }).replaceAll(
+    "<",
+    "\\u003c"
+  );
 
   return `<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Excalibur MCP par Webotit.ai : Connectez Excalibur à ChatGPT, Claude, Gemini et Copilot</title>
-  <meta name="description" content="Connectez votre logiciel de courtage Excalibur à ChatGPT, Claude, Gemini et Microsoft Copilot en un copier-coller, sans aucune compétence informatique. Open source, zéro stockage, conforme RGPD.">
+  <title>Excalibur MCP par Webotit.ai : Connectez Excalibur &agrave; ChatGPT, Claude, Gemini et Copilot</title>
+  <meta name="description" content="Connectez votre logiciel de courtage Excalibur &agrave; ChatGPT, Claude, Gemini et Microsoft Copilot en un copier-coller, sans aucune comp&eacute;tence informatique. Open source, z&eacute;ro stockage, conforme RGPD.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -189,6 +233,7 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
       --accent-cyan-bright: #22D3EE;
       --accent-gold: #F59E0B;
       --state-emerald: #10B981;
+      --state-red: #F87171;
       --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       --text-h2: clamp(1.65rem, 2.7vw, 2.3rem);
@@ -209,6 +254,7 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
       -moz-osx-font-smoothing: grayscale;
       scrollbar-color: rgba(56, 189, 248, 0.35) #05070C;
       scrollbar-width: thin;
+      overflow-x: hidden;
     }
 
     ::-webkit-scrollbar {
@@ -416,12 +462,13 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
       display: flex;
       flex-direction: column;
       align-items: center;
+      min-width: 0;
     }
 
     .hero h1 {
       margin: 0 0 22px;
       font-family: var(--font-display);
-      font-size: clamp(2.5rem, 5.6vw, 4.75rem);
+      font-size: clamp(2.35rem, 5.6vw, 4.75rem);
       font-weight: 700;
       line-height: 1.04;
       letter-spacing: -0.03em;
@@ -449,6 +496,7 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
       border: 1px solid var(--border-hairline);
       backdrop-filter: blur(12px);
       margin-bottom: 22px;
+      max-width: 100%;
     }
 
     .assistant-pill {
@@ -482,6 +530,7 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
       flex-direction: column;
       align-items: center;
       gap: 14px;
+      min-width: 0;
     }
 
     .btn-hero-copy {
@@ -505,6 +554,10 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
       transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
     }
 
+    .btn-hero-copy svg {
+      flex-shrink: 0;
+    }
+
     .btn-hero-copy:hover {
       background: var(--accent-cyan-bright);
       border-color: var(--accent-cyan-bright);
@@ -521,6 +574,54 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
       border-color: var(--state-emerald);
       color: #05070C;
       box-shadow: 0 18px 46px -14px rgba(16, 185, 129, 0.55);
+    }
+
+    /* Minimal Companion Action Row */
+    .companion-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px 16px;
+      width: 100%;
+    }
+
+    .companion-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      background: rgba(11, 16, 27, 0.78);
+      color: var(--ink-secondary);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out);
+    }
+
+    .companion-action:hover {
+      background: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
+    }
+
+    .companion-action.is-copied {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: var(--state-emerald);
+    }
+
+    .companion-action-mcpb {
+      border-color: rgba(56, 189, 248, 0.35);
+      color: var(--accent-cyan);
+    }
+
+    .companion-action-mcpb[hidden] {
+      display: none;
     }
 
     .hero-subnote {
@@ -608,6 +709,7 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
       display: flex;
       flex-direction: column;
       gap: 8px;
+      min-width: 0;
     }
 
     .direct-link-head {
@@ -627,6 +729,7 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
       white-space: nowrap;
       scrollbar-width: thin;
       font-variant-numeric: tabular-nums;
+      max-width: 100%;
     }
 
     .btn-mini-copy {
@@ -638,6 +741,7 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
       padding: 5px 11px;
       border-radius: 8px;
       cursor: pointer;
+      flex-shrink: 0;
       transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out);
     }
 
@@ -679,49 +783,458 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
       color: var(--ink-secondary);
     }
 
-    /* 3-Step Horizontal Flow */
-    .steps-row {
+    /* Interactive 3-Step Onboarding Assistant */
+    .onboarding-shell {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .onboarding-tabs {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      border-top: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+      background: rgba(5, 7, 12, 0.55);
     }
 
-    .step-col {
-      padding: 28px 28px 8px 0;
+    .ob-tab {
+      appearance: none;
+      border: none;
       border-right: 1px solid var(--border-hairline);
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      padding: 18px 20px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      min-width: 0;
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), border-color 160ms var(--ease-out);
     }
 
-    .step-col:not(:first-child) {
-      padding-left: 28px;
-    }
-
-    .step-col:last-child {
+    .ob-tab:last-child {
       border-right: none;
-      padding-right: 0;
     }
 
-    .step-index {
-      display: inline-block;
+    .ob-tab:hover {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--ink-primary);
+    }
+
+    .ob-tab[aria-selected="true"] {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      border-bottom-color: var(--accent-cyan);
+    }
+
+    .ob-tab-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       font-family: var(--font-display);
       font-size: var(--text-sm);
       font-weight: 700;
-      color: var(--accent-cyan);
       font-variant-numeric: tabular-nums;
-      margin-bottom: 10px;
+      color: var(--ink-secondary);
+      flex-shrink: 0;
     }
 
-    .step-col h3 {
-      margin: 0 0 8px;
+    .ob-tab[aria-selected="true"] .ob-tab-num {
+      background: var(--accent-cyan);
+      border-color: var(--accent-cyan);
+      color: #05070C;
+    }
+
+    .ob-tab-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ob-panel {
+      padding: 32px;
+    }
+
+    .ob-panel[hidden] {
+      display: none;
+    }
+
+    .ob-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      border-radius: var(--radius-md);
+      background: var(--bg-void);
+      border: 1px solid var(--border-hairline);
+      font-size: var(--text-sm);
+      color: var(--ink-secondary);
+    }
+
+    .ob-status-bar strong {
+      color: var(--accent-cyan);
+    }
+
+    .ob-status-bar.is-live strong {
+      color: var(--state-emerald);
+    }
+
+    /* Step 1 Options */
+    .ob-options-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .ob-option-btn {
+      appearance: none;
+      text-align: left;
+      padding: 20px;
+      border-radius: var(--radius-md);
+      background: var(--bg-void);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+      transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), color 180ms var(--ease-out);
+    }
+
+    .ob-option-btn:hover {
+      background: var(--bg-surface-hover);
+      color: var(--ink-primary);
+    }
+
+    .ob-option-btn[aria-pressed="true"] {
+      border-color: var(--border-strong);
+      background: rgba(56, 189, 248, 0.08);
+      color: var(--ink-primary);
+    }
+
+    .ob-option-title {
       font-family: var(--font-display);
       font-size: var(--text-body);
       font-weight: 700;
       color: var(--ink-primary);
     }
 
-    .step-col p {
-      margin: 0;
+    .ob-option-desc {
+      font-size: var(--text-sm);
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    .ob-detail-pane {
+      background: var(--bg-void);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 24px;
+    }
+
+    .ob-detail-pane[hidden] {
+      display: none;
+    }
+
+    .ob-detail-pane h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .ob-detail-pane p {
+      margin: 0 0 18px;
       font-size: var(--text-body);
       color: var(--ink-secondary);
+      max-width: 62ch;
+    }
+
+    .ob-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field-group label {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: var(--font-body);
+      font-size: var(--text-sm);
+      transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+    }
+
+    .field-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+      background: var(--bg-surface-hover);
+    }
+
+    .ob-form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .btn-cyan {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.7);
+      background: var(--accent-cyan);
+      color: #05070C;
+      font-family: var(--font-display);
+      font-size: var(--text-sm);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 160ms var(--ease-out);
+    }
+
+    .btn-cyan:hover {
+      background: var(--accent-cyan-bright);
+      border-color: var(--accent-cyan-bright);
+      transform: translateY(-1px);
+    }
+
+    .btn-cyan:disabled {
+      opacity: 0.65;
+      cursor: wait;
+      transform: none;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline);
+      background: transparent;
+      color: var(--ink-primary);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost.is-copied {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: var(--state-emerald);
+    }
+
+    .zero-storage-note {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+
+    .test-result {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      font-size: var(--text-sm);
+      line-height: 1.55;
+    }
+
+    .test-result[hidden] {
+      display: none;
+    }
+
+    .test-result.is-ok {
+      background: rgba(16, 185, 129, 0.10);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: var(--ink-primary);
+    }
+
+    .test-result.is-error {
+      background: rgba(248, 113, 113, 0.10);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: var(--ink-primary);
+    }
+
+    .test-result-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: var(--text-body);
+      margin-bottom: 6px;
+    }
+
+    .test-result-meta {
+      margin-top: 10px;
+      color: var(--ink-secondary);
+      word-break: break-word;
+    }
+
+    .excalibur-path-box {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      font-size: var(--text-sm);
+      color: var(--accent-cyan);
+      margin-bottom: 16px;
+      word-break: break-word;
+    }
+
+    .email-preview {
+      margin: 16px 0 0;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      font-size: var(--text-sm);
+      line-height: 1.6;
+      color: var(--ink-secondary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Step 2 AI Cards */
+    .ai-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .ai-card {
+      background: var(--bg-void);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .ai-card h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .ai-card p {
+      margin: 0;
+      font-size: var(--text-sm);
+      color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+
+    .claude-split {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .claude-branch {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .claude-branch:first-child {
+      padding-right: 12px;
+      border-right: 1px solid var(--border-hairline);
+    }
+
+    .claude-branch-title {
+      font-weight: 700;
+      font-size: var(--text-sm);
+      color: var(--ink-primary);
+    }
+
+    .inline-code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      min-width: 0;
+    }
+
+    .inline-code-bar code {
+      font-size: var(--text-sm);
+      color: var(--accent-cyan);
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: thin;
+      min-width: 0;
+    }
+
+    .ob-nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .step3-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+      margin-top: 16px;
+      font-size: var(--text-sm);
+      font-weight: 600;
     }
 
     /* Interactive Broker Workbench */
@@ -736,6 +1249,7 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
       display: flex;
       flex-direction: column;
       gap: 10px;
+      min-width: 0;
     }
 
     .scenario-tab {
@@ -789,6 +1303,7 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
       flex-direction: column;
       justify-content: space-between;
       gap: 20px;
+      min-width: 0;
     }
 
     .scenario-stage h3 {
@@ -1045,27 +1560,33 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
         display: none;
       }
 
-      .steps-row,
       .trust-grid,
       .workbench,
       .offers-split,
-      .direct-links {
+      .direct-links,
+      .ob-options-grid,
+      .ai-cards-grid,
+      .claude-split {
         grid-template-columns: 1fr;
       }
 
-      .step-col,
+      .claude-branch:first-child {
+        padding-right: 0;
+        padding-bottom: 14px;
+        border-right: none;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
       .trust-col {
         padding: 22px 0;
         border-right: none;
         border-bottom: 1px solid var(--border-hairline);
       }
 
-      .step-col:not(:first-child),
       .trust-col:not(:first-child) {
         padding-left: 0;
       }
 
-      .step-col:last-child,
       .trust-col:last-child {
         border-bottom: none;
       }
@@ -1102,9 +1623,43 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
         display: none;
       }
 
+      .assistant-pill {
+        padding: 8px 13px;
+        font-size: 0.875rem;
+      }
+
       .btn-hero-copy {
-        padding: 16px 18px;
-        font-size: 0.96rem;
+        padding: 15px 16px;
+        font-size: 0.95rem;
+        white-space: normal;
+        text-align: center;
+      }
+
+      .onboarding-tabs {
+        grid-template-columns: 1fr;
+      }
+
+      .ob-tab {
+        border-right: none;
+        border-bottom: 1px solid var(--border-hairline);
+        padding: 14px 16px;
+      }
+
+      .ob-panel {
+        padding: 18px 16px;
+      }
+
+      .ob-detail-pane {
+        padding: 16px;
+      }
+
+      .ob-form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .ob-form-actions {
+        flex-direction: column;
+        align-items: stretch;
       }
 
       .cta-box {
@@ -1113,6 +1668,8 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
 
       .btn-webotit {
         width: 100%;
+        white-space: normal;
+        text-align: center;
       }
     }
   </style>
@@ -1126,7 +1683,7 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
       </a>
 
       <nav class="nav-links" aria-label="Navigation principale">
-        <a href="#etapes">Comment &ccedil;a marche</a>
+        <a href="#onboarding">Comment &ccedil;a marche</a>
         <a href="#usages">Exemples d&rsquo;usages</a>
         <a href="#webotit">Formations &amp; Projets IA</a>
       </nav>
@@ -1174,6 +1731,21 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
             <span id="hero-copy-label">Copier le prompt pour configurer Excalibur avec ChatGPT / Claude / Gemini / Copilot</span>
           </button>
+
+          <div class="companion-row">
+            <button type="button" class="companion-action" id="companion-copy-url" data-copy-text="${safeMcpUrl}" data-default-label="Copier l'URL du connecteur">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>Copier l&rsquo;URL du connecteur</span>
+            </button>
+            <a href="#onboarding" class="companion-action">
+              <span>Assistant de connexion guid&eacute; &darr;</span>
+            </a>
+            <a href="${safeMcpbPath}" download class="companion-action companion-action-mcpb" id="companion-mcpb-link">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Extension 1-clic Claude Desktop (.mcpb)</span>
+            </a>
+          </div>
+
           <p class="hero-subnote">${escapeHtml(modeNotice)}</p>
         </div>
 
@@ -1205,36 +1777,232 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
       </div>
     </section>
 
-    <section class="section" id="etapes">
+    <section class="section" id="onboarding">
       <div class="container">
         <div class="section-head">
-          <h2>Trois gestes simples, z&eacute;ro informatique</h2>
+          <h2>Connectez votre cabinet Excalibur en 3 minutes</h2>
           <p>
-            Vous n&rsquo;avez aucun logiciel &agrave; installer ni aucune ligne de code &agrave; taper. Votre assistant IA vous guide de bout en bout.
+            V&eacute;rifiez vos acc&egrave;s en toute confidentialit&eacute;, choisissez votre assistant IA puis lancez votre premi&egrave;re synth&egrave;se client sans aucune ligne de code.
           </p>
         </div>
 
-        <div class="steps-row">
-          <div class="step-col">
-            <span class="step-index">01</span>
-            <h3>Copiez le prompt ci-dessus</h3>
-            <p>
-              Cliquez sur le bouton bleu en haut de la page. Le prompt contient d&eacute;j&agrave; les bonnes adresses et instructions pour votre IA.
-            </p>
+        <div class="onboarding-shell">
+          <div class="onboarding-tabs" role="tablist" aria-label="&Eacute;tapes de connexion Excalibur">
+            <button type="button" class="ob-tab" role="tab" id="ob-tab-1" aria-selected="true" aria-controls="ob-panel-1" data-ob-step="1" tabindex="0">
+              <span class="ob-tab-num">1</span>
+              <span class="ob-tab-label">1. Vos acc&egrave;s Excalibur</span>
+            </button>
+            <button type="button" class="ob-tab" role="tab" id="ob-tab-2" aria-selected="false" aria-controls="ob-panel-2" data-ob-step="2" tabindex="-1">
+              <span class="ob-tab-num">2</span>
+              <span class="ob-tab-label">2. Brancher votre IA</span>
+            </button>
+            <button type="button" class="ob-tab" role="tab" id="ob-tab-3" aria-selected="false" aria-controls="ob-panel-3" data-ob-step="3" tabindex="-1">
+              <span class="ob-tab-num">3</span>
+              <span class="ob-tab-label">3. Premier test</span>
+            </button>
           </div>
-          <div class="step-col">
-            <span class="step-index">02</span>
-            <h3>Collez-le dans ChatGPT, Claude, Gemini ou Copilot</h3>
-            <p>
-              Votre assistant vous indique o&ugrave; coller le lien du connecteur et propose au choix le Mode D&eacute;mo ou vos cl&eacute;s Excalibur.
-            </p>
+
+          <!-- Step 1 -->
+          <div class="ob-panel" role="tabpanel" id="ob-panel-1" aria-labelledby="ob-tab-1">
+            <div class="ob-options-grid" role="group" aria-label="Choisissez votre point de d&eacute;part">
+              <button type="button" class="ob-option-btn" data-step1-mode="demo" aria-pressed="true">
+                <span class="ob-option-title">Tester en Mode D&eacute;mo (sans cl&eacute;)</span>
+                <span class="ob-option-desc">Explorez un portefeuille fictif en 1 clic sans saisir d&rsquo;identifiants.</span>
+              </button>
+              <button type="button" class="ob-option-btn" data-step1-mode="live" aria-pressed="false">
+                <span class="ob-option-title">Tester mes vrais acc&egrave;s Excalibur maintenant</span>
+                <span class="ob-option-desc">V&eacute;rifiez votre URL, cl&eacute; API, IDCloud et entité en direct.</span>
+              </button>
+              <button type="button" class="ob-option-btn" data-step1-mode="missing" aria-pressed="false">
+                <span class="ob-option-title">Je n&rsquo;ai pas encore mes acc&egrave;s</span>
+                <span class="ob-option-desc">Chemin exact dans Excalibur V11 et email pr&ecirc;t pour Net-Consult.</span>
+              </button>
+            </div>
+
+            <div class="ob-detail-pane" id="step1-pane-demo">
+              <h3>Mode D&eacute;mo imm&eacute;diat avec donn&eacute;es fictives</h3>
+              <p>
+                Id&eacute;al pour d&eacute;couvrir les capacit&eacute;s d&rsquo;Excalibur MCP avec vos &eacute;quipes (assur&eacute;s fictifs, contrats, quittances impay&eacute;es, sinistres et GED) avant de brancher votre propre cabinet.
+              </p>
+              <div class="ob-form-actions">
+                <button type="button" class="btn-cyan" id="btn-choose-demo">
+                  Utiliser le Mode D&eacute;mo et passer &agrave; l&rsquo;&eacute;tape 2 &rarr;
+                </button>
+              </div>
+            </div>
+
+            <div class="ob-detail-pane" id="step1-pane-live" hidden>
+              <h3>Test en direct de vos webservices Excalibur</h3>
+              <p>
+                Renseignez vos 4 param&egrave;tres pour contr&ocirc;ler imm&eacute;diatement que votre serveur Excalibur r&eacute;pond en lecture seule.
+              </p>
+              <form id="live-test-form">
+                <div class="ob-form-grid">
+                  <div class="field-group">
+                    <label for="ex-base-url">URL Excalibur</label>
+                    <input type="url" id="ex-base-url" class="field-input" placeholder="https://extranet.votre-cabinet.fr/excalibur/ws" required>
+                  </div>
+                  <div class="field-group">
+                    <label for="ex-api-key">Cl&eacute; API</label>
+                    <input type="password" id="ex-api-key" class="field-input" placeholder="Votre cl&eacute; Webservice Excalibur" autocomplete="off" required>
+                  </div>
+                  <div class="field-group">
+                    <label for="ex-id-cloud">IDCloud (5 caract&egrave;res)</label>
+                    <input type="text" id="ex-id-cloud" class="field-input" placeholder="Ex. EX001" maxlength="16" required>
+                  </div>
+                  <div class="field-group">
+                    <label for="ex-entite">Entit&eacute;</label>
+                    <input type="text" id="ex-entite" class="field-input" placeholder="Ex. 001" maxlength="32" required>
+                  </div>
+                </div>
+                <div class="ob-form-actions">
+                  <button type="submit" class="btn-cyan" id="btn-run-live-test">
+                    V&eacute;rifier la connexion &agrave; mon Excalibur
+                  </button>
+                  <span class="zero-storage-note">Z&eacute;ro stockage : vos identifiants ne sont jamais enregistr&eacute;s</span>
+                </div>
+              </form>
+              <div class="test-result" id="live-test-result" aria-live="polite" hidden></div>
+            </div>
+
+            <div class="ob-detail-pane" id="step1-pane-missing" hidden>
+              <h3>O&ugrave; trouver vos 4 acc&egrave;s dans Excalibur V11 ?</h3>
+              <p>
+                Pr&eacute;requis : Excalibur V11 avec l&rsquo;Extranet Client actif. Si vous avez les droits administrateur, consultez le registre suivant dans Excalibur :
+              </p>
+              <div class="excalibur-path-box">
+                <code>Configuration &rarr; Param&eacute;trage global &rarr; Global &rarr; Param&eacute;trage registre &rarr; WEBSERVICE.EXCALIBUR.APIKEY</code>
+              </div>
+              <div class="ob-form-actions">
+                <button type="button" class="btn-cyan" id="btn-copy-netconsult" data-default-label="Copier l'email &agrave; envoyer &agrave; Net-Consult / mon informaticien">
+                  Copier l&rsquo;email &agrave; envoyer &agrave; Net-Consult / mon informaticien
+                </button>
+                <a href="${calendlyUrl}" target="_blank" rel="noopener noreferrer" class="btn-ghost">
+                  Besoin d&rsquo;un coup de main ? R&eacute;server 30 min avec Webotit
+                </a>
+              </div>
+              <pre class="email-preview" id="netconsult-email-text">${escapeHtml(netConsultEmail)}</pre>
+            </div>
+
+            <div class="ob-nav-footer">
+              <span class="zero-storage-note">&Eacute;tape 1 sur 3</span>
+              <button type="button" class="btn-ghost" data-goto-step="2">
+                Suivant : Brancher votre IA &rarr;
+              </button>
+            </div>
           </div>
-          <div class="step-col">
-            <span class="step-index">03</span>
-            <h3>Interrogez vos dossiers au quotidien</h3>
-            <p>
-              Pr&eacute;parez vos rendez-vous, v&eacute;rifiez les quittances impay&eacute;es et rep&eacute;rez les pi&egrave;ces manquantes sur vos sinistres.
-            </p>
+
+          <!-- Step 2 -->
+          <div class="ob-panel" role="tabpanel" id="ob-panel-2" aria-labelledby="ob-tab-2" hidden>
+            <div class="ob-status-bar" id="ob-mode-banner">
+              <span>Mode s&eacute;lectionn&eacute; : <strong id="ob-mode-label">Mode D&eacute;mo (sans cl&eacute;)</strong></span>
+              <span id="ob-mode-hint">Utilisez l&rsquo;URL OAuth ou l&rsquo;URL D&eacute;mo directe ci-dessous.</span>
+            </div>
+
+            <div class="ai-cards-grid">
+              <article class="ai-card">
+                <h3>ChatGPT</h3>
+                <p>
+                  Dans ChatGPT, ouvrez <strong>Param&egrave;tres &rarr; Connecteurs &rarr; Cr&eacute;er</strong> (activez le Mode D&eacute;veloppeur si demand&eacute;), collez l&rsquo;URL puis s&eacute;lectionnez Mode D&eacute;mo ou vos cl&eacute;s Excalibur.
+                </p>
+                <div class="inline-code-bar">
+                  <code id="step2-chatgpt-url">${safeMcpUrl}</code>
+                  <button type="button" class="btn-mini-copy" data-copy-text="${safeMcpUrl}" data-default-label="Copier">Copier</button>
+                </div>
+                <div class="inline-code-bar">
+                  <code>${safeMcpDemoUrl}</code>
+                  <button type="button" class="btn-mini-copy" data-copy-text="${safeMcpDemoUrl}" data-default-label="Copier D&eacute;mo">Copier D&eacute;mo</button>
+                </div>
+              </article>
+
+              <article class="ai-card">
+                <h3>Claude</h3>
+                <p>
+                  Choisissez Claude sur le web ou l&rsquo;application de bureau Mac / Windows sans passer par un terminal.
+                </p>
+                <div class="claude-split">
+                  <div class="claude-branch">
+                    <span class="claude-branch-title">Claude.ai (Web)</span>
+                    <p>Param&egrave;tres &rarr; Connecteurs &rarr; Ajouter un connecteur personnalis&eacute;.</p>
+                    <div class="inline-code-bar">
+                      <code>${safeMcpUrl}</code>
+                      <button type="button" class="btn-mini-copy" data-copy-text="${safeMcpUrl}" data-default-label="Copier">Copier</button>
+                    </div>
+                  </div>
+                  <div class="claude-branch">
+                    <span class="claude-branch-title">Claude Desktop (Mac / Windows)</span>
+                    <p>Double-clic sur le fichier t&eacute;l&eacute;charg&eacute;, z&eacute;ro terminal.</p>
+                    <a href="${safeMcpbPath}" download class="btn-cyan">
+                      T&eacute;l&eacute;charger excalibur-mcp.mcpb
+                    </a>
+                  </div>
+                </div>
+              </article>
+
+              <article class="ai-card">
+                <h3>Copilot</h3>
+                <p>
+                  Dans Microsoft Copilot Studio, ouvrez votre agent puis allez dans <strong>Outils &rarr; Ajouter un outil &rarr; MCP &rarr; Streamable HTTP</strong> et collez l&rsquo;URL ci-dessous.
+                </p>
+                <div class="inline-code-bar">
+                  <code>${safeMcpUrl}</code>
+                  <button type="button" class="btn-mini-copy" data-copy-text="${safeMcpUrl}" data-default-label="Copier">Copier</button>
+                </div>
+              </article>
+
+              <article class="ai-card">
+                <h3>Gemini / Antigravity / Claude Code</h3>
+                <p>
+                  Pour un assistant local ou IDE, copiez la commande distante directe (sans cloner le d&eacute;p&ocirc;t) ou le prompt d&rsquo;installation complet.
+                </p>
+                <div class="inline-code-bar">
+                  <code>${escapeHtml(claudeCodeCmd)}</code>
+                  <button type="button" class="btn-mini-copy" data-copy-text="${escapeHtml(claudeCodeCmd)}" data-default-label="Copier">Copier</button>
+                </div>
+                <div>
+                  <button type="button" class="btn-ghost" id="btn-copy-gemini-auto" data-default-label="Copier le prompt auto-installation">
+                    Copier le prompt auto-installation
+                  </button>
+                </div>
+              </article>
+            </div>
+
+            <div class="ob-nav-footer">
+              <button type="button" class="btn-ghost" data-goto-step="1">
+                &larr; Retour
+              </button>
+              <button type="button" class="btn-cyan" data-goto-step="3">
+                Suivant : Lancer votre premier test &rarr;
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="ob-panel" role="tabpanel" id="ob-panel-3" aria-labelledby="ob-tab-3" hidden>
+            <div class="ob-detail-pane">
+              <h3>Lancer votre premier test en 10 secondes</h3>
+              <p>
+                Une fois Excalibur connect&eacute; dans votre assistant IA, collez ce premier message pour v&eacute;rifier l&rsquo;acc&egrave;s aux assur&eacute;s, contrats, quittances, sinistres et GED.
+              </p>
+              <pre class="scenario-prompt-box" id="step3-test-prompt">${escapeHtml(step3TestPrompt)}</pre>
+              <div class="ob-form-actions" style="margin-top: 18px;">
+                <button type="button" class="btn-cyan" id="btn-copy-step3" data-default-label="Copier le prompt de premier test">
+                  Copier le prompt de premier test
+                </button>
+              </div>
+              <div class="step3-links">
+                <a href="#usages">Explorer les 4 sc&eacute;narios m&eacute;tier &darr;</a>
+                <a href="#webotit">Formations OPCO &amp; Projets IA Webotit &darr;</a>
+                <a href="${calendlyUrl}" target="_blank" rel="noopener noreferrer">Planifier un point gratuit de 30 min &rarr;</a>
+              </div>
+            </div>
+
+            <div class="ob-nav-footer">
+              <button type="button" class="btn-ghost" data-goto-step="2">
+                &larr; Retour &agrave; l&rsquo;&eacute;tape 2
+              </button>
+              <span class="zero-storage-note">&Eacute;tape 3 sur 3</span>
+            </div>
           </div>
         </div>
       </div>
@@ -1388,6 +2156,7 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
     (function () {
       var ASSISTANT_PROMPTS = ${serializedAssistantPrompts};
       var SCENARIOS = ${serializedScenarios};
+      var URLS = ${serializedUrls};
 
       var LABELS = {
         all: 'Copier le prompt pour configurer Excalibur avec ChatGPT / Claude / Gemini / Copilot',
@@ -1403,6 +2172,7 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
       var heroCopyBtn = document.getElementById('hero-copy-btn');
       var heroCopyLabel = document.getElementById('hero-copy-label');
       var heroPromptPreview = document.getElementById('hero-prompt-preview');
+      var companionMcpbLink = document.getElementById('companion-mcpb-link');
 
       window.addEventListener('scroll', function () {
         if (!topbar) return;
@@ -1462,6 +2232,9 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
         if (heroPromptPreview) {
           heroPromptPreview.textContent = ASSISTANT_PROMPTS[key];
         }
+        if (companionMcpbLink) {
+          companionMcpbLink.hidden = !(key === 'all' || key === 'claude');
+        }
         if (window.__excaliburPulse) {
           window.__excaliburPulse(0.7);
         }
@@ -1508,11 +2281,258 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
         btn.addEventListener('click', function () {
           var txt = btn.getAttribute('data-copy-text') || '';
           var def = btn.getAttribute('data-default-label') || 'Copier';
+          var span = btn.querySelector('span');
+          var targetLabel = span || btn;
           copyToClipboard(txt).then(function () {
-            flashButton(btn, btn, 'Copi\u00e9 \u2713', function () { return def; });
+            flashButton(btn, targetLabel, 'Copi\u00e9 \u2713', function () { return def; });
           });
         });
       });
+
+      // Interactive 3-Step Onboarding Assistant
+      var obTabs = Array.prototype.slice.call(document.querySelectorAll('.ob-tab'));
+      var obPanels = Array.prototype.slice.call(document.querySelectorAll('.ob-panel'));
+      var obModeBanner = document.getElementById('ob-mode-banner');
+      var obModeLabel = document.getElementById('ob-mode-label');
+      var obModeHint = document.getElementById('ob-mode-hint');
+
+      function selectOnboardingStep(stepStr) {
+        var step = String(stepStr);
+        obTabs.forEach(function (t) {
+          var sel = t.getAttribute('data-ob-step') === step;
+          t.setAttribute('aria-selected', sel ? 'true' : 'false');
+          t.setAttribute('tabindex', sel ? '0' : '-1');
+        });
+        obPanels.forEach(function (p) {
+          p.hidden = p.id !== 'ob-panel-' + step;
+        });
+      }
+
+      obTabs.forEach(function (t, idx) {
+        t.addEventListener('click', function () {
+          selectOnboardingStep(t.getAttribute('data-ob-step'));
+        });
+        t.addEventListener('keydown', function (ev) {
+          if (ev.key === 'ArrowRight') {
+            ev.preventDefault();
+            var next = obTabs[(idx + 1) % obTabs.length];
+            selectOnboardingStep(next.getAttribute('data-ob-step'));
+            next.focus();
+          } else if (ev.key === 'ArrowLeft') {
+            ev.preventDefault();
+            var prev = obTabs[(idx - 1 + obTabs.length) % obTabs.length];
+            selectOnboardingStep(prev.getAttribute('data-ob-step'));
+            prev.focus();
+          }
+        });
+      });
+
+      Array.prototype.slice.call(document.querySelectorAll('[data-goto-step]')).forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectOnboardingStep(btn.getAttribute('data-goto-step'));
+        });
+      });
+
+      // Step 1 Mode Switching
+      var step1Btns = Array.prototype.slice.call(document.querySelectorAll('[data-step1-mode]'));
+      var step1Panes = {
+        demo: document.getElementById('step1-pane-demo'),
+        live: document.getElementById('step1-pane-live'),
+        missing: document.getElementById('step1-pane-missing')
+      };
+
+      function selectStep1Mode(mode) {
+        step1Btns.forEach(function (b) {
+          b.setAttribute('aria-pressed', b.getAttribute('data-step1-mode') === mode ? 'true' : 'false');
+        });
+        Object.keys(step1Panes).forEach(function (k) {
+          if (step1Panes[k]) step1Panes[k].hidden = k !== mode;
+        });
+      }
+
+      step1Btns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          selectStep1Mode(b.getAttribute('data-step1-mode'));
+        });
+      });
+
+      function updateOnboardingMode(isLive, infoText) {
+        if (!obModeBanner || !obModeLabel || !obModeHint) return;
+        if (isLive) {
+          obModeBanner.classList.add('is-live');
+          obModeLabel.textContent = 'Cabinet Excalibur v\u00e9rifi\u00e9 \u2713';
+          obModeHint.textContent = infoText || ('Branchez votre IA avec ' + URLS.mcpUrl + ' ou t\u00e9l\u00e9chargez le module Claude Desktop.');
+        } else {
+          obModeBanner.classList.remove('is-live');
+          obModeLabel.textContent = 'Mode D\u00e9mo (sans cl\u00e9)';
+          obModeHint.textContent = 'Utilisez ' + URLS.mcpUrl + ' (OAuth D\u00e9mo) ou ' + URLS.mcpDemoUrl + ' (test direct).';
+        }
+      }
+
+      var btnChooseDemo = document.getElementById('btn-choose-demo');
+      if (btnChooseDemo) {
+        btnChooseDemo.addEventListener('click', function () {
+          updateOnboardingMode(false);
+          selectOnboardingStep('2');
+        });
+      }
+
+      // Live Connection Tester (POST /api/test-connection)
+      var liveForm = document.getElementById('live-test-form');
+      var liveResult = document.getElementById('live-test-result');
+      var btnRunLive = document.getElementById('btn-run-live-test');
+
+      function renderLiveResult(ok, title, body, meta, showContinue) {
+        if (!liveResult) return;
+        liveResult.hidden = false;
+        liveResult.className = 'test-result ' + (ok ? 'is-ok' : 'is-error');
+        liveResult.innerHTML = '';
+
+        var titleEl = document.createElement('div');
+        titleEl.className = 'test-result-title';
+        titleEl.textContent = title;
+        liveResult.appendChild(titleEl);
+
+        if (body) {
+          var bodyEl = document.createElement('div');
+          bodyEl.textContent = body;
+          liveResult.appendChild(bodyEl);
+        }
+
+        if (meta) {
+          var metaEl = document.createElement('div');
+          metaEl.className = 'test-result-meta';
+          metaEl.textContent = meta;
+          liveResult.appendChild(metaEl);
+        }
+
+        if (ok && showContinue) {
+          var actWrap = document.createElement('div');
+          actWrap.style.marginTop = '14px';
+          var nextBtn = document.createElement('button');
+          nextBtn.type = 'button';
+          nextBtn.className = 'btn-cyan';
+          nextBtn.textContent = 'Continuer vers l\u2019\u00e9tape 2 \u2192';
+          nextBtn.addEventListener('click', function () {
+            selectOnboardingStep('2');
+          });
+          actWrap.appendChild(nextBtn);
+          liveResult.appendChild(actWrap);
+        }
+      }
+
+      if (liveForm) {
+        liveForm.addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          var baseUrlInput = document.getElementById('ex-base-url');
+          var apiKeyInput = document.getElementById('ex-api-key');
+          var idCloudInput = document.getElementById('ex-id-cloud');
+          var entiteInput = document.getElementById('ex-entite');
+
+          var payload = {
+            baseUrl: baseUrlInput ? baseUrlInput.value.trim() : '',
+            apiKey: apiKeyInput ? apiKeyInput.value.trim() : '',
+            idCloud: idCloudInput ? idCloudInput.value.trim() : '',
+            entite: entiteInput ? entiteInput.value.trim() : ''
+          };
+
+          if (btnRunLive) {
+            btnRunLive.disabled = true;
+            btnRunLive.textContent = 'V\u00e9rification en cours...';
+          }
+
+          fetch('/api/test-connection', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          })
+            .then(function (res) {
+              return res.json().catch(function () { return {}; }).then(function (data) {
+                return { status: res.status, data: data };
+              });
+            })
+            .then(function (out) {
+              var d = out.data || {};
+              if (out.status >= 200 && out.status < 300 && d.ok) {
+                var wsCount = typeof d.webservicesCount === 'number' ? d.webservicesCount : 0;
+                var hdr = d.detectedHeader || 'X-API-Key';
+                var pfx = d.detectedPrefix ? ' (' + d.detectedPrefix.trim() + ')' : '';
+                var urlInfo = d.detectedBaseUrl ? 'URL d\u00e9tect\u00e9e : ' + d.detectedBaseUrl : '';
+                var latInfo = typeof d.latencyMs === 'number' ? ' | Latence : ' + d.latencyMs + ' ms' : '';
+                var entInfo = d.entiteValid === false ? ' | Attention : v\u00e9rifiez le code Entit\u00e9.' : ' | Entit\u00e9 valid\u00e9e';
+                renderLiveResult(
+                  true,
+                  '\u2705 Connexion Excalibur valid\u00e9e : ' + wsCount + ' webservices d\u00e9tect\u00e9s',
+                  'Header auto-d\u00e9tect\u00e9 : ' + hdr + pfx + entInfo,
+                  urlInfo + latInfo,
+                  true
+                );
+                updateOnboardingMode(
+                  true,
+                  wsCount + ' webservices pr\u00eats (' + hdr + pfx + '). Vous pouvez brancher votre IA ci-dessous.'
+                );
+              } else {
+                renderLiveResult(
+                  false,
+                  d.title || 'Connexion impossible avec ces param\u00e8tres',
+                  d.message || 'V\u00e9rifiez votre URL, votre cl\u00e9 API, votre IDCloud et votre code Entit\u00e9.',
+                  d.suggestion || '',
+                  false
+                );
+              }
+            })
+            .catch(function () {
+              renderLiveResult(
+                false,
+                'Erreur r\u00e9seau lors du test',
+                'Impossible de joindre le service de v\u00e9rification. R\u00e9essayez dans quelques secondes.',
+                '',
+                false
+              );
+            })
+            .finally(function () {
+              if (btnRunLive) {
+                btnRunLive.disabled = false;
+                btnRunLive.textContent = 'V\u00e9rifier la connexion \u00e0 mon Excalibur';
+              }
+            });
+        });
+      }
+
+      // Copy Net-Consult Email
+      var btnCopyNetConsult = document.getElementById('btn-copy-netconsult');
+      var netConsultEmailEl = document.getElementById('netconsult-email-text');
+      if (btnCopyNetConsult && netConsultEmailEl) {
+        btnCopyNetConsult.addEventListener('click', function () {
+          var def = btnCopyNetConsult.getAttribute('data-default-label') || 'Copier l\u2019email';
+          copyToClipboard(netConsultEmailEl.textContent || '').then(function () {
+            flashButton(btnCopyNetConsult, btnCopyNetConsult, 'Email copi\u00e9 \u2713', function () { return def; });
+          });
+        });
+      }
+
+      // Copy Step 2 Gemini/Antigravity Auto-Install Prompt
+      var btnCopyGeminiAuto = document.getElementById('btn-copy-gemini-auto');
+      if (btnCopyGeminiAuto) {
+        btnCopyGeminiAuto.addEventListener('click', function () {
+          var def = btnCopyGeminiAuto.getAttribute('data-default-label') || 'Copier le prompt auto-installation';
+          copyToClipboard(ASSISTANT_PROMPTS.gemini).then(function () {
+            flashButton(btnCopyGeminiAuto, btnCopyGeminiAuto, 'Prompt copi\u00e9 \u2713', function () { return def; });
+          });
+        });
+      }
+
+      // Copy Step 3 First Test Prompt
+      var btnCopyStep3 = document.getElementById('btn-copy-step3');
+      var step3PromptEl = document.getElementById('step3-test-prompt');
+      if (btnCopyStep3 && step3PromptEl) {
+        btnCopyStep3.addEventListener('click', function () {
+          var def = btnCopyStep3.getAttribute('data-default-label') || 'Copier le prompt de premier test';
+          copyToClipboard(step3PromptEl.textContent || '').then(function () {
+            flashButton(btnCopyStep3, btnCopyStep3, 'Prompt copi\u00e9 \u2713', function () { return def; });
+          });
+        });
+      }
 
       // Scenario Workbench
       var scenTabs = Array.prototype.slice.call(document.querySelectorAll('.scenario-tab'));
@@ -1674,7 +2694,6 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
         const root = new THREE.Group();
         scene.add(root);
 
-        // Lights
         const ambient = new THREE.AmbientLight(0x94a3b8, 0.7);
         const keyLight = new THREE.PointLight(0x38bdf8, 28, 30);
         keyLight.position.set(4, 3, 5);
@@ -1682,7 +2701,6 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
         warmLight.position.set(-4, -3, 3);
         scene.add(ambient, keyLight, warmLight);
 
-        // Geodesic Excalibur Vault Core
         const coreGeo = new THREE.IcosahedronGeometry(1.55, 1);
         const coreMat = new THREE.MeshStandardMaterial({
           color: 0x0b172a,
@@ -1707,7 +2725,6 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
         const wireMesh = new THREE.Mesh(wireGeo, wireMat);
         root.add(wireMesh);
 
-        // 3 Orbital AI Rings (ChatGPT, Claude, Gemini)
         const ringSpecs = [
           { radius: 2.75, color: 0x38bdf8, opacity: 0.62, rx: 1.15, ry: 0.35, speed: 0.32 },
           { radius: 3.35, color: 0x22d3ee, opacity: 0.48, rx: -0.9, ry: 0.65, speed: -0.24 },
@@ -1739,7 +2756,6 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
           return { group, orb, radius: spec.radius, speed: spec.speed };
         });
 
-        // Luminous Orbital Particle Field
         const count = 260;
         const positions = new Float32Array(count * 3);
         for (let i = 0; i < count; i++) {
