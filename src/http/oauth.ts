@@ -364,26 +364,29 @@ export class McpOAuthProvider {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Connecter Excalibur à ChatGPT / Claude — Propulsé par Webotit.ai</title>
+  <title>Connecter Excalibur à ChatGPT, Claude ou Gemini · Webotit.ai</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --navy: #0f172a;
-      --muted: #475569;
-      --border: #e2e8f0;
-      --primary: #1d4ed8;
-      --primary-hover: #1e40af;
-      --amber-bg: #fef3c7;
-      --amber-fg: #92400e;
-      --green-bg: #ecfdf5;
-      --green-fg: #065f46;
+      --bg: #05070C;
+      --card: #0B101B;
+      --surface: #070B14;
+      --ink: #F5F7FA;
+      --muted: #A3B3CA;
+      --border: rgba(226, 232, 240, 0.12);
+      --primary: #38BDF8;
+      --primary-hover: #22D3EE;
+      --gold: #F59E0B;
+      --green-bg: rgba(16, 185, 129, 0.12);
+      --green-fg: #6EE7B7;
     }
     * { box-sizing: border-box; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--navy);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.12) 0%, transparent 50%), var(--bg);
+      color: var(--ink);
       margin: 0;
       padding: 24px 16px;
       min-height: 100vh;
@@ -394,69 +397,87 @@ export class McpOAuthProvider {
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 28px;
+      border-radius: 16px;
+      padding: 30px;
       width: 100%;
-      max-width: 540px;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      max-width: 560px;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55);
     }
     .brand {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      color: var(--muted);
     }
-    .badge {
-      background: var(--amber-bg);
-      color: var(--amber-fg);
-      font-size: 12px;
+    .brand-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--ink);
+    }
+    .brand-by {
+      color: var(--gold);
       font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
+      font-size: 13px;
     }
-    h1 { font-size: 21px; line-height: 1.3; margin: 0 0 8px; }
-    .subtitle { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 0 0 18px; }
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 22px;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px;
+      color: var(--ink);
+    }
+    .subtitle { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 0 0 20px; }
+    .subtitle code { color: var(--primary); }
     .mode-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 12px;
       margin-bottom: 16px;
     }
     .mode-option {
-      border: 2px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
       cursor: pointer;
       display: block;
-      transition: border-color 0.15s ease, background 0.15s ease;
+      background: var(--surface);
+      transition: border-color 160ms ease, background-color 160ms ease;
     }
     .mode-option.active {
       border-color: var(--primary);
-      background: #eff6ff;
+      background: rgba(56, 189, 248, 0.10);
     }
-    .mode-option input { margin-right: 6px; }
-    .mode-title { font-weight: 700; font-size: 14px; display: block; margin-bottom: 4px; }
-    .mode-desc { font-size: 12px; color: var(--muted); line-height: 1.35; }
+    .mode-option input { margin-right: 6px; accent-color: var(--primary); }
+    .mode-title { font-weight: 700; font-size: 14px; display: block; margin-bottom: 4px; color: var(--ink); }
+    .mode-desc { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
     .panel {
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      background: #f8fafc;
+      border-radius: 12px;
+      padding: 16px;
+      background: var(--surface);
       margin-bottom: 16px;
     }
     .hidden { display: none; }
     .field { margin-bottom: 12px; }
     .field:last-child { margin-bottom: 0; }
-    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: var(--navy); }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--ink); }
     input[type="text"], input[type="url"], input[type="password"], select {
       width: 100%;
-      padding: 9px 11px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      color: var(--navy);
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(226, 232, 240, 0.16);
+      background: #05070C;
+      color: var(--ink);
       font-size: 14px;
+    }
+    input:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
     }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .checkbox-row {
@@ -464,46 +485,52 @@ export class McpOAuthProvider {
       align-items: flex-start;
       gap: 8px;
       font-size: 13px;
-      color: var(--navy);
+      color: var(--muted);
       margin-top: 10px;
     }
-    .checkbox-row input { margin-top: 3px; }
+    .checkbox-row input { margin-top: 3px; accent-color: var(--primary); }
     .security-box {
       background: var(--green-bg);
       color: var(--green-fg);
-      border: 1px solid #a7f3d0;
+      border: 1px solid rgba(16, 185, 129, 0.35);
       border-radius: 10px;
-      padding: 11px 13px;
-      font-size: 12.5px;
+      padding: 12px 14px;
+      font-size: 13px;
       line-height: 1.45;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
     button[type="submit"] {
       width: 100%;
-      padding: 12px;
+      padding: 13px 18px;
       border: 0;
-      border-radius: 9px;
+      border-radius: 10px;
       background: var(--primary);
-      color: #fff;
+      color: #05070C;
+      font-family: 'Space Grotesk', sans-serif;
       font-weight: 700;
       font-size: 15px;
       cursor: pointer;
+      transition: background-color 160ms ease;
     }
     button[type="submit"]:hover { background: var(--primary-hover); }
     .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    details summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--primary); margin-top: 8px; }
+    details summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--primary); margin-top: 10px; }
+    @media (max-width: 560px) {
+      .mode-grid, .row-2 { grid-template-columns: 1fr; }
+      .card { padding: 22px 18px; }
+    }
   </style>
 </head>
 <body>
   <div class="card">
     <div class="brand">
-      <span style="font-weight:700;font-size:14px;">Excalibur MCP</span>
-      <span class="badge">Propulsé par Webotit.ai</span>
+      <span class="brand-title">Excalibur MCP</span>
+      <span class="brand-by">Propulsé par Webotit.ai</span>
     </div>
-    <h1>Connecter Excalibur à ChatGPT / Claude — Propulsé par Webotit.ai</h1>
+    <h1>Connecter Excalibur à ChatGPT, Claude ou Gemini</h1>
     <p class="subtitle">
       L'application <strong>${escapeHtml(clientLabel)}</strong> demande l'accès aux outils Excalibur
-      (<code>${escapeHtml(scope)}</code>). Choisissez le mode de connexion :
+      (<code>${escapeHtml(scope)}</code>). Choisissez votre mode de connexion :
     </p>
 
     <form method="POST" action="${escapeHtml(publicUrl)}/oauth/authorize" id="oauthForm">
@@ -526,8 +553,8 @@ export class McpOAuthProvider {
       </div>
 
       <div id="demoPanel" class="panel">
-        <div style="font-size:13px;color:#334155;line-height:1.45;">
-          <strong>Prêt en 1 clic :</strong> testez immédiatement ChatGPT ou Claude sur des données fictives réalistes de courtage (<em>CABINET HORIZON COURTAGE SAS</em>, <em>ATELIER VAL DE SEINE SARL</em>, quittances impayées, sinistres).
+        <div style="font-size:13px;color:#A3B3CA;line-height:1.5;">
+          <strong style="color:#F5F7FA;">Prêt en 1 clic :</strong> testez immédiatement votre assistant sur des données fictives réalistes de courtage (<em>CABINET HORIZON COURTAGE SAS</em>, <em>ATELIER VAL DE SEINE SARL</em>, quittances impayées, sinistres).
         </div>
         <label class="checkbox-row">
           <input type="checkbox" id="demoReadOnlyToggle">
@@ -556,7 +583,7 @@ export class McpOAuthProvider {
         </div>
         <label class="checkbox-row">
           <input type="checkbox" id="excaliburReadOnly" name="excaliburReadOnly" value="true" checked>
-          <span><strong>Mode lecture seule (recommandé)</strong> : l'IA consulte vos dossiers sans pouvoir créer ni modifier de données.</span>
+          <span><strong style="color:#F5F7FA;">Mode lecture seule (recommandé)</strong> : l'IA consulte vos dossiers sans pouvoir créer ni modifier de données.</span>
         </label>
         <details>
           <summary>Options avancées (header API, mode d'appel)</summary>
@@ -576,7 +603,7 @@ export class McpOAuthProvider {
       ${passwordBlock}
 
       <div class="security-box">
-        🔒 <strong>Zéro stockage :</strong> vos identifiants Excalibur ne sont jamais enregistrés en base de données ; ils sont chiffrés (AES-256-GCM) uniquement dans votre jeton de session OAuth.
+        <strong>Zéro stockage :</strong> vos identifiants Excalibur ne sont jamais enregistrés en base de données ; ils sont chiffrés (AES-256-GCM) uniquement dans votre jeton de session OAuth.
       </div>
 
       <button type="submit">Autoriser et connecter Excalibur</button>

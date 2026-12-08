@@ -181,10 +181,12 @@ describe("MCP Streamable HTTP + Landing + OAuth 2.1", () => {
       const html = await landing.text();
       expect(html).toContain("ChatGPT");
       expect(html).toContain("Claude");
+      expect(html).toContain("Gemini");
+      expect(html).toContain("hero-canvas");
+      expect(html).toContain("Copier le prompt pour configurer Excalibur");
       expect(html).toContain("/mcp");
       expect(html).toContain("/mcp/demo");
       expect(html).toContain("calendly.com/webotit-ai/conseiller-webotit");
-      expect(html).toContain("Copier");
 
       const health = await fetch(`${srv.baseUrl}/health`);
       expect(health.status).toBe(200);
