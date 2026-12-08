@@ -19,6 +19,8 @@ function resolveMcpbBundlePath(): string | null {
   const candidates = [
     resolve(process.cwd(), "dist", "excalibur-mcp.mcpb"),
     resolve(MODULE_DIR, "../../dist/excalibur-mcp.mcpb"),
+    resolve(MODULE_DIR, "../dist/excalibur-mcp.mcpb"),
+    resolve(MODULE_DIR, "../../../dist/excalibur-mcp.mcpb"),
   ];
   for (const candidate of candidates) {
     if (existsSync(candidate)) {
