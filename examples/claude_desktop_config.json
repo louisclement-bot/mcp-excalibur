@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "excalibur": {
+      "command": "node",
+      "args": [
+        "/chemin/vers/mcp-excalibur/dist/stdio.js"
+      ],
+      "env": {
+        "EXCALIBUR_MOCK_MODE": "false",
+        "EXCALIBUR_BASE_URL": "https://votre-instance.excalibur-cloud.fr/excalibur/ws",
+        "EXCALIBUR_API_KEY": "votre-cle-api",
+        "EXCALIBUR_API_KEY_HEADER": "X-API-Key",
+        "EXCALIBUR_ID_CLOUD": "XXXXX",
+        "EXCALIBUR_ENTITE": "TARIFICATEUR",
+        "EXCALIBUR_CALL_MODE": "endpoint",
+        "EXCALIBUR_READ_ONLY": "true"
+      }
+    }
+  }
+}

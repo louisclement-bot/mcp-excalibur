@@ -1,0 +1,52 @@
+{
+  "name": "mcp-excalibur",
+  "version": "1.0.0",
+  "description": "Serveur MCP (Model Context Protocol) pour les Webservices standards Excalibur (Net-Consult International) — compatible Antigravity, Claude et ChatGPT",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "mcp-excalibur": "dist/stdio.js",
+    "mcp-excalibur-http": "dist/http-server.js"
+  },
+  "scripts": {
+    "build": "tsc && chmod +x dist/stdio.js dist/http-server.js",
+    "typecheck": "tsc --noEmit",
+    "dev:stdio": "tsx src/stdio.ts",
+    "dev:http": "tsx src/http-server.ts",
+    "start:stdio": "node dist/stdio.js",
+    "start:http": "node dist/http-server.js",
+    "test": "vitest run"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "excalibur",
+    "net-consult",
+    "assurance",
+    "courtage",
+    "claude",
+    "chatgpt",
+    "antigravity"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.25.0",
+    "cheerio": "^1.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.0.0",
+    "express": "^5.1.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}

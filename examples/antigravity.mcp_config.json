@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "excalibur": {
+      "url": "https://mcp-excalibur.vercel.app/mcp"
+    },
+    "excalibur-local": {
+      "command": "node",
+      "args": [
+        "/chemin/vers/mcp-excalibur/dist/stdio.js"
+      ],
+      "env": {
+        "EXCALIBUR_MOCK_MODE": "true",
+        "EXCALIBUR_READ_ONLY": "true"
+      }
+    }
+  }
+}
