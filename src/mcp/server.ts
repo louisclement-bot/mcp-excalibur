@@ -168,6 +168,53 @@ export function createExcaliburMcpServer(client: ExcaliburClient): McpServer {
   );
 
   server.registerPrompt(
+    "analyser-avis-echeance",
+    {
+      title: "Analyser un avis d'échéance et justifier une hausse",
+      description:
+        "Croise les quittances N-1/N, taxes/CatNat, sinistralité S/P, flotte et GED dans Excalibur pour expliquer au client ou renégocier avec la compagnie une augmentation d'échéance",
+      argsSchema: {
+        clientOuContrat: z
+          .string()
+          .describe("Nom client, idAssure ou idContrat à analyser"),
+        montantNouvelAvisTTC: z
+          .string()
+          .optional()
+          .describe("Optionnel : montant TTC du nouvel avis reçu (si non encore dans Excalibur)"),
+      },
+    },
+    ({ clientOuContrat, montantNouvelAvisTTC }) => {
+      const trimmed = clientOuContrat.trim();
+      const isNumeric = /^\d+$/.test(trimmed);
+      const parsedAmount = montantNouvelAvisTTC
+        ? Number(montantNouvelAvisTTC.replaceAll(",", ".").replaceAll(/[^\d.]/g, ""))
+        : undefined;
+      const amountClause =
+        parsedAmount && Number.isFinite(parsedAmount) && parsedAmount > 0
+          ? ` en passant \`montantNouvelAvisTTC: ${parsedAmount}\``
+          : "";
+      const lookupHint = isNumeric
+        ? `avec \`idContrat\` ou \`idAssure\` = ${trimmed}`
+        : `avec \`nomClient: "${trimmed}"\``;
+
+      return {
+        messages: [
+          {
+            role: "user",
+            content: {
+              type: "text",
+              text: `Appelle \`excalibur_analyser_avis_echeance\` (${lookupHint}${amountClause}). Puis produis en français clair :
+1. **Décomposition chiffrée de la hausse** : variation annuelle HT vs TTC, part des taxes / surprime CatNat vs tarif technique, ratio S/P sinistralité, mouvements de flotte et présence de l'avis en GED.
+2. **Email pédagogique prêt à relire pour le client** (transparent, conforme DDA, expliquant clairement ce qui relève de la fiscalité/indices vs du risque).
+3. **Argumentaire courtier pour la compagnie** (demande de dérogation / maintien remise / mise en concurrence avec rappel des délais Châtel / Hamon / préavis si la hausse n'est pas justifiée par la sinistralité).`,
+            },
+          },
+        ],
+      };
+    }
+  );
+
+  server.registerPrompt(
     "plan-ia-cabinet-courtage",
     {
       title: "Plan d'action IA pour mon cabinet de courtage (Webotit)",

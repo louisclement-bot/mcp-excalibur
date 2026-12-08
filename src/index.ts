@@ -1,6 +1,21 @@
 export { loadExcaliburConfig, loadHttpServerConfig } from "./config.js";
 export type { ExcaliburConfig, HttpServerConfig } from "./config.js";
 export { ExcaliburApiError, ExcaliburClient } from "./excalibur/client.js";
+export {
+  analyzeContractEcheance,
+  computeAnnualizationFactor,
+  computePeriodDays,
+  parseAmount,
+  parseDateMs,
+} from "./excalibur/echeance-analyzer.js";
+export type {
+  AnalyzeEcheanceInput,
+  AnalyzeEcheanceResult,
+  DecompositionHausse,
+  DiagnosticVerdict,
+  FacteurExplicatif,
+  PeriodSummary,
+} from "./excalibur/echeance-analyzer.js";
 export { MockExcaliburBackend, startMockExcaliburHttpServer } from "./excalibur/mock-backend.js";
 export * from "./excalibur/types.js";
 export { expandDottedObject, normalizeExcaliburDate, parseDocumentationHtml } from "./excalibur/utils.js";

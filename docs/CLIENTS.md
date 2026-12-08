@@ -189,15 +189,16 @@ Dans **Copilot Studio → Outils (Tools) → Ajouter un outil (Add a tool) → M
 
 ---
 
-## 7. Installer et utiliser les 6 Skills courtage (`skills/`)
+## 7. Installer et utiliser les 7 Skills courtage (`skills/`)
 
-Les 6 workflows prêts à l'emploi se trouvent dans le dossier [`skills/`](../skills) :
+Les 7 workflows prêts à l'emploi se trouvent dans le dossier [`skills/`](../skills) :
 1. `excalibur-onboarding-cabinet` — Onboarding pas-à-pas d'un cabinet Excalibur
 2. `excalibur-synthese-client` — Préparation de RDV client & vue 360°
-3. `excalibur-gestion-sinistres` — Audit sinistre + GED & email de relance pièces manquantes
-4. `excalibur-suivi-impayes-quittances` — Contrôle des impayés & relances graduées
-5. `excalibur-preparation-renouvellement` — Revue annuelle de portefeuille & renouvellement
-6. `webotit-accompagnement-ia-courtier` — Diagnostic maturité IA, formations OPCO & conformité RGPD/ACPR
+3. `excalibur-analyse-avis-echeance` — Analyse des avis d'échéance & justification des majorations assureurs
+4. `excalibur-gestion-sinistres` — Audit sinistre + GED & email de relance pièces manquantes
+5. `excalibur-suivi-impayes-quittances` — Contrôle des impayés & relances graduées
+6. `excalibur-preparation-renouvellement` — Revue annuelle de portefeuille & renouvellement
+7. `webotit-accompagnement-ia-courtier` — Diagnostic maturité IA, formations OPCO & conformité RGPD/ACPR
 
 ### Dans Claude Code ou Antigravity (installation locale)
 Copiez les dossiers souhaités dans votre répertoire de skills utilisateur ou projet :

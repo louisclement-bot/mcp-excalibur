@@ -58,12 +58,13 @@ Sur [`https://mcp-excalibur.vercel.app/#onboarding`](https://mcp-excalibur.verce
 
 ## Skills métier courtage inclus (`skills/`)
 
-Ce dépôt inclut **6 skills IA prêts à l'emploi** pour standardiser l'onboarding et les workflows quotidiens de votre cabinet (compatibles Claude Code, Antigravity, et copiables dans vos Projets Claude / GPTs personnalisés) :
+Ce dépôt inclut **7 skills IA prêts à l'emploi** pour standardiser l'onboarding et les workflows quotidiens de votre cabinet (compatibles Claude Code, Antigravity, et copiables dans vos Projets Claude / GPTs personnalisés) :
 
 | Skill | Cas d'usage courtier | Outils Excalibur mobilisés | Fichier |
 | :--- | :--- | :--- | :--- |
 | **Onboarding Cabinet Excalibur** | Guide pas-à-pas sans code : prérequis V11, clé API, email Net-Consult, `/mcp` / `.mcpb`, lecture seule et tests | `excalibur_list_webservices`, `excalibur_search_assures`, `excalibur_get_dossier_client_360` | [`skills/excalibur-onboarding-cabinet/SKILL.md`](skills/excalibur-onboarding-cabinet/SKILL.md) |
 | **Synthèse Client 360°** | Préparation de RDV client, alerte impayés, sinistres et échéances proches | `excalibur_search_assures`, `excalibur_get_dossier_client_360`, `excalibur_get_flotte_aliments`, `excalibur_get_ged_fichiers` | [`skills/excalibur-synthese-client/SKILL.md`](skills/excalibur-synthese-client/SKILL.md) |
+| **Analyse Avis d'Échéance & Majorations** | Décomposition HT vs taxes/CatNat, sinistralité S/P, mouvements de flotte, email client DDA et renégociation compagnie | `excalibur_analyser_avis_echeance`, `excalibur_get_ged_fichiers`, `excalibur_get_contrats` | [`skills/excalibur-analyse-avis-echeance/SKILL.md`](skills/excalibur-analyse-avis-echeance/SKILL.md) |
 | **Gestion & Audit Sinistres** | Audit d'un dossier sinistre + GED et rédaction d'un brouillon d'email de relance pièces manquantes | `excalibur_get_sinistres`, `excalibur_get_contrats`, `excalibur_get_ged_dossiers`, `excalibur_get_ged_fichiers` | [`skills/excalibur-gestion-sinistres/SKILL.md`](skills/excalibur-gestion-sinistres/SKILL.md) |
 | **Suivi Impayés & Quittances** | Tableau priorisé des impayés par ancienneté/montant et relances graduées (jusqu'à L113-3) | `excalibur_search_assures`, `excalibur_get_quittances`, `excalibur_get_contrats` | [`skills/excalibur-suivi-impayes-quittances/SKILL.md`](skills/excalibur-suivi-impayes-quittances/SKILL.md) |
 | **Préparation Renouvellement** | Revue annuelle de portefeuille, analyse sinistralité, flottes et points de devoir de conseil | `excalibur_get_dossier_client_360`, `excalibur_get_flotte_aliments`, `excalibur_get_ged_fichiers` | [`skills/excalibur-preparation-renouvellement/SKILL.md`](skills/excalibur-preparation-renouvellement/SKILL.md) |
@@ -102,6 +103,7 @@ La confidentialité des données assurés et des accès Excalibur est au cœur d
 - `excalibur_get_ged_dossiers` (`STD_GED_DOSSIER`)
 - `excalibur_get_ged_fichiers` (`STD_GED_FICHIER`)
 - `excalibur_get_dossier_client_360` — agrégation parallèle complète (fiche assuré + contrats + quittances + sinistres + GED)
+- `excalibur_analyser_avis_echeance` — analyse N-1/N des avis d'échéance et justification des augmentations assureurs (HT vs taxes/CatNat, ratio S/P, mouvements de flotte, GED)
 
 ### Métier — Création / Modification *(masqués si `EXCALIBUR_READ_ONLY=true`)*
 - `excalibur_create_assure`, `excalibur_update_assure`
@@ -118,7 +120,7 @@ La confidentialité des données assurés et des accès Excalibur est au cœur d
 
 ### Ressources & Prompts
 - **Ressources** : `excalibur://docs/api-overview`, `excalibur://config/status`, `excalibur://webotit/accompagnement-courtiers`
-- **Prompts** : `synthese-client`, `audit-dossier-sinistre`, `verifier-quittances`, `plan-ia-cabinet-courtage`
+- **Prompts** : `synthese-client`, `analyser-avis-echeance`, `audit-dossier-sinistre`, `verifier-quittances`, `plan-ia-cabinet-courtage`
 
 Spécification technique complète de l'API Excalibur (*v20260727*) : [`docs/EXCALIBUR_API.md`](docs/EXCALIBUR_API.md).
 

@@ -144,6 +144,17 @@ Interroge Excalibur pour récupérer sa fiche assuré complète, ses contrats ac
 Présente-moi une note de préparation claire en 1 page avec les points d'alerte prioritaires et les opportunités d'équipement à lui proposer.`,
     },
     {
+      id: "echeance",
+      label: "Justifier une hausse d'échéance",
+      title: "Analyse des avis d'échéance & majorations",
+      summary:
+        "Croise quittances N-1/N, taxes/CatNat, sinistralité S/P, flotte et avis en GED pour expliquer une augmentation au client ou la renégocier avec la compagnie.",
+      prompt: `Appelle l'outil excalibur_analyser_avis_echeance pour [Nom du client ou « BOULANGERIE NORMANDIE » / « CABINET HORIZON COURTAGE » / « Marc DUPONT » en mode démo].
+1. Décompose l'évolution annuelle HT vs TTC (part des taxes légales / CatNat vs hausse tarifaire technique), le ratio sinistres/primes (S/P), les mouvements de flotte éventuels et les avis d'échéance trouvés en GED.
+2. Indique clairement si l'augmentation est justifiée ou s'il faut la contester auprès de la compagnie (avec rappel des délais de résiliation).
+3. Rédige deux brouillons prêts à relire : un email pédagogique pour le client (devoir de conseil) et, si nécessaire, un argumentaire de renégociation pour l'assureur.`,
+    },
+    {
       id: "impayes",
       label: "Relancer les quittances impayées",
       title: "Contrôle des retards de paiement",
@@ -1991,7 +2002,7 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
                 </button>
               </div>
               <div class="step3-links">
-                <a href="#usages">Explorer les 4 sc&eacute;narios m&eacute;tier &darr;</a>
+                <a href="#usages">Explorer les 5 sc&eacute;narios m&eacute;tier &darr;</a>
                 <a href="#webotit">Formations OPCO &amp; Projets IA Webotit &darr;</a>
                 <a href="${calendlyUrl}" target="_blank" rel="noopener noreferrer">Planifier un point gratuit de 30 min &rarr;</a>
               </div>

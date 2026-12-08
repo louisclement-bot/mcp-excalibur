@@ -16,6 +16,7 @@ const FORBIDDEN_PATTERNS = [
 const EXPECTED_SKILLS = [
   "excalibur-onboarding-cabinet",
   "excalibur-synthese-client",
+  "excalibur-analyse-avis-echeance",
   "excalibur-gestion-sinistres",
   "excalibur-suivi-impayes-quittances",
   "excalibur-preparation-renouvellement",
@@ -79,7 +80,7 @@ describe("Open-source privacy & skills audit", () => {
     expect(excludesSource).toBe(true);
   });
 
-  it("includes all 6 brokerage skills with valid YAML frontmatter and Webotit links", () => {
+  it("includes all 7 brokerage skills with valid YAML frontmatter and Webotit links", () => {
     for (const skill of EXPECTED_SKILLS) {
       const skillPath = join(ROOT, "skills", skill, "SKILL.md");
       expect(existsSync(skillPath), `Missing ${skillPath}`).toBe(true);

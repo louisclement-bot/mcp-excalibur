@@ -54,7 +54,7 @@ const OFFRES_WEBOTIT: Record<
   comparateur_contrats: {
     titre: "Comparateur IA de contrats & aide au devoir de conseil",
     resume:
-      "Outil IA dédié à l'analyse multi-compagnies des conditions générales/particulières (Santé collective, RC Pro, MRH, Flottes auto) et à la génération de fiches comparatives claires.",
+      "Outil IA dédié à l'analyse multi-compagnies des conditions générales/particulières (Santé collective, RC Pro, MRH, Flottes auto), à l'analyse des avis d'échéance et justification des majorations assureurs, et à la génération de fiches comparatives claires.",
     beneficesCles: [
       "Extraction structurée des garanties, plafonds, franchises et exclusions depuis les PDF compagnies",
       "Rédaction accélérée des synthèses clients et fiches de conseil conformes DDA / ACPR",
@@ -87,8 +87,8 @@ Webotit accompagne les cabinets de courtage utilisateurs d'Excalibur pour passer
    - 1 à 2 jours ultra-pratiques sur vos cas réels : synthèse 360° client, comparatifs de garanties, relances sinistres et impayés, conformité des prompts.
 2. **Audit & Cadrage IA sur mesure**
    - Cartographie de vos processus (souscription, gestion, sinistres, comptabilité/quittances), chiffrage du ROI et plan d'action sécurisé.
-3. **Comparateur IA de contrats**
-   - Analyse multi-compagnies (Santé, Prévoyance, RC Pro, MRH, Flottes) et génération de synthèses de devoir de conseil.
+3. **Comparateur IA de contrats & Analyse d'avis d'échéance**
+   - Analyse multi-compagnies (Santé, Prévoyance, RC Pro, MRH, Flottes), analyse des avis d'échéance et justification des majorations assureurs, et génération de synthèses de devoir de conseil.
 4. **Agents IA Back-Office Excalibur + Email (RGPD / ACPR)**
    - Automatisation des attestations, contrôle des pièces sinistres, tri GED et suivi des quittances impayées avec validation humaine.
 

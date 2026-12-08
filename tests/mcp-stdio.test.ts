@@ -26,6 +26,7 @@ describe("MCP Stdio Transport (built dist/stdio.js)", () => {
       expect(toolNames).toContain("excalibur_list_webservices");
       expect(toolNames).toContain("excalibur_get_webservice_schema");
       expect(toolNames).toContain("excalibur_get_dossier_client_360");
+      expect(toolNames).toContain("excalibur_analyser_avis_echeance");
       expect(toolNames).toContain("excalibur_create_assure");
       expect(toolNames).toContain("webotit_accompagnement_ia");
       expect(toolNames).toContain("search");
@@ -39,6 +40,7 @@ describe("MCP Stdio Transport (built dist/stdio.js)", () => {
       const promptsRes = await client.listPrompts();
       const promptNames = promptsRes.prompts.map((p) => p.name);
       expect(promptNames).toContain("synthese-client");
+      expect(promptNames).toContain("analyser-avis-echeance");
       expect(promptNames).toContain("plan-ia-cabinet-courtage");
 
       const webotitRes = await client.callTool({
@@ -65,6 +67,14 @@ describe("MCP Stdio Transport (built dist/stdio.js)", () => {
       expect(
         (webotitPrompt.messages[0]?.content as { text: string }).text
       ).toContain("webotit_accompagnement_ia");
+
+      const echeancePrompt = await client.getPrompt({
+        name: "analyser-avis-echeance",
+        arguments: { clientOuContrat: "BOULANGERIE NORMANDIE" },
+      });
+      expect(
+        (echeancePrompt.messages[0]?.content as { text: string }).text
+      ).toContain("excalibur_analyser_avis_echeance");
 
       const wsList = await client.callTool({
         name: "excalibur_list_webservices",
@@ -119,6 +129,7 @@ describe("MCP Stdio Transport (built dist/stdio.js)", () => {
       const toolsRes = await client.listTools();
       const toolNames = toolsRes.tools.map((t) => t.name);
       expect(toolNames).toContain("excalibur_search_assures");
+      expect(toolNames).toContain("excalibur_analyser_avis_echeance");
       expect(toolNames).not.toContain("excalibur_create_assure");
       expect(toolNames).not.toContain("excalibur_create_contrat");
     } finally {

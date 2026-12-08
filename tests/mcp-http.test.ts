@@ -259,6 +259,7 @@ describe("MCP Streamable HTTP + Landing + OAuth 2.1", () => {
       expect(html).toContain("Copilot");
       expect(html).toContain("hero-canvas");
       expect(html).toContain("Copier le prompt pour configurer Excalibur");
+      expect(html).toContain("Justifier une hausse");
       expect(html).toContain("/mcp");
       expect(html).toContain("/mcp/demo");
       expect(html).toContain("calendly.com/webotit-ai/conseiller-webotit");
@@ -305,6 +306,15 @@ describe("MCP Streamable HTTP + Landing + OAuth 2.1", () => {
       expect(fetchJson.id).toBe("assure:152");
       expect(fetchJson.text).toContain("CABINET HORIZON COURTAGE SAS");
 
+      const searchGedRes = await client.callTool({
+        name: "search",
+        arguments: { query: "Avis_Echeance" },
+      });
+      const searchGedJson = JSON.parse(
+        (searchGedRes.content[0] as { text: string }).text
+      ) as { results: Array<{ id: string; title: string }> };
+      expect(searchGedJson.results.some((r) => r.id === "ged_fichier:8003")).toBe(true);
+
       await client.close();
     } finally {
       await srv.close();
@@ -344,6 +354,31 @@ describe("MCP Streamable HTTP + Landing + OAuth 2.1", () => {
       expect(webotitJson.prochaineEtape.calendly).toBe(
         "https://calendly.com/webotit-ai/conseiller-webotit"
       );
+
+      const echeanceRes = await client.callTool({
+        name: "excalibur_analyser_avis_echeance",
+        arguments: { nomClient: "BOULANGERIE" },
+      });
+      const echeanceJson = JSON.parse((echeanceRes.content[0] as { text: string }).text) as {
+        totalContratsAnalyses: number;
+        contratsEnAlerte: number;
+        analyses: Array<{
+          diagnostic: { verdict: string };
+          piecesGedEcheance: {
+            avisEcheanceTrouves: Array<{ nomFichier: string }>;
+          };
+        }>;
+      };
+      expect(echeanceJson.totalContratsAnalyses).toBe(1);
+      expect(echeanceJson.contratsEnAlerte).toBe(1);
+      expect(echeanceJson.analyses[0]?.diagnostic.verdict).toBe(
+        "hausse_justifiee_sinistralite"
+      );
+      expect(
+        echeanceJson.analyses[0]?.piecesGedEcheance.avisEcheanceTrouves.some(
+          (f) => f.nomFichier === "Avis_Echeance_MMA_MRP_2026.pdf"
+        )
+      ).toBe(true);
 
       await client.close();
     } finally {

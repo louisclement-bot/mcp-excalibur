@@ -1,7 +1,19 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { ExcaliburClient } from "../excalibur/client.js";
-import { EXCALIBUR_ACTIONS } from "../excalibur/types.js";
+import {
+  analyzeContractEcheance,
+  type AnalyzeEcheanceResult,
+} from "../excalibur/echeance-analyzer.js";
+import {
+  EXCALIBUR_ACTIONS,
+  type ExcaliburAssureRecord,
+  type ExcaliburContratRecord,
+  type ExcaliburGedDossierRecord,
+  type ExcaliburGedFichierRecord,
+  type ExcaliburQuittanceRecord,
+  type ExcaliburSinistreRecord,
+} from "../excalibur/types.js";
 import { normalizeExcaliburDate } from "../excalibur/utils.js";
 import { extractDatas, withToolResult } from "./helpers.js";
 
@@ -393,6 +405,241 @@ export function registerDomainTools(
             ...(sinistresRes.ok ? {} : { STD_SINISTRE: sinistresRes.error }),
             ...(gedRes.ok ? {} : { STD_GED_DOSSIER: gedRes.error }),
           },
+        };
+      })
+  );
+
+  server.registerTool(
+    "excalibur_analyser_avis_echeance",
+    {
+      title: "Analyser les avis d'échéance et justifier les augmentations",
+      description:
+        "Croise les quittances N-1/N (HT, TTC, taxes), la sinistralité (ratio S/P), les mouvements de flotte, les repères de branche (CatNat, FFB/RI, PMSS) et les avis d'échéance en GED pour expliquer ou contester une hausse assureur.",
+      inputSchema: {
+        idContrat: z.number().int().optional().describe("Identifiant numérique du contrat cible"),
+        idAssure: z.number().int().optional().describe("Identifiant numérique de l'assuré"),
+        nomClient: z.string().optional().describe("Nom ou raison sociale du client (si idAssure inconnu)"),
+        seuilAlertePourcent: z
+          .number()
+          .min(0)
+          .max(100)
+          .optional()
+          .describe("Seuil de variation en % déclenchant l'alerte (défaut : 5)"),
+        montantNouvelAvisTTC: z
+          .number()
+          .positive()
+          .optional()
+          .describe("Montant TTC du nouvel avis reçu (si non encore saisi en quittance Excalibur)"),
+        montantNouvelAvisHT: z
+          .number()
+          .positive()
+          .optional()
+          .describe("Montant HT du nouvel avis reçu (optionnel)"),
+        periodeMoisNouvelAvis: z
+          .number()
+          .min(1)
+          .max(24)
+          .optional()
+          .describe("Durée en mois couverte par le nouvel avis (ex: 12, 6, 3, 1)"),
+        entite: z.string().optional().describe("Base de données cible (optionnel)"),
+      },
+      annotations: READ_ANNOTATIONS,
+    },
+    async ({
+      idContrat,
+      idAssure,
+      nomClient,
+      seuilAlertePourcent,
+      montantNouvelAvisTTC,
+      montantNouvelAvisHT,
+      periodeMoisNouvelAvis,
+      entite,
+    }) =>
+      withToolResult(async () => {
+        if (idContrat === undefined && idAssure === undefined && !nomClient?.trim()) {
+          throw new Error(
+            "Précisez au moins idContrat, idAssure ou nomClient pour analyser un avis d'échéance."
+          );
+        }
+
+        const seuil = seuilAlertePourcent ?? 5;
+        let resolvedAssureId = idAssure;
+        let resolvedAssure: ExcaliburAssureRecord | null = null;
+        let targetContrats: ExcaliburContratRecord[] = [];
+        const sectionErrors: Record<string, string> = {};
+
+        const safeCall = async (
+          key: string,
+          ws: string,
+          params: Record<string, unknown>
+        ): Promise<Record<string, unknown>[]> => {
+          try {
+            const res = await client.call(ws, EXCALIBUR_ACTIONS.READ, { entite, params });
+            return extractDatas(res.Resultat);
+          } catch (err) {
+            sectionErrors[key] = err instanceof Error ? err.message : String(err);
+            return [];
+          }
+        };
+
+        // Resolve nomClient if needed
+        if (idContrat === undefined && resolvedAssureId === undefined && nomClient?.trim()) {
+          const assureItems = (await safeCall("STD_ASSURE", "STD_ASSURE", {
+            recherche: { type: "nom", nom: nomClient.trim() },
+          })) as unknown as ExcaliburAssureRecord[];
+
+          if (assureItems.length === 0) {
+            return {
+              found: false,
+              message: `Aucun assuré trouvé pour "${nomClient.trim()}".`,
+              analyses: [],
+              sectionErrors,
+            };
+          }
+          if (assureItems.length > 1) {
+            return {
+              found: true,
+              disambiguationRequired: true,
+              message: `${assureItems.length} assurés correspondent à "${nomClient.trim()}". Précisez idAssure ou un nom plus complet.`,
+              assures: assureItems,
+              analyses: [],
+              sectionErrors,
+            };
+          }
+          resolvedAssure = assureItems[0]!;
+          resolvedAssureId = Number(resolvedAssure.idAssure);
+        }
+
+        if (idContrat !== undefined) {
+          const contratItems = (await safeCall("STD_CONTRAT", "STD_CONTRAT", {
+            idContrat,
+          })) as unknown as ExcaliburContratRecord[];
+          if (contratItems.length === 0) {
+            return {
+              found: false,
+              message: `Contrat #${idContrat} introuvable dans Excalibur.`,
+              analyses: [],
+              sectionErrors,
+            };
+          }
+          targetContrats = contratItems;
+          if (resolvedAssureId === undefined && contratItems[0]?.idAssure !== undefined) {
+            resolvedAssureId = Number(contratItems[0].idAssure);
+          }
+        } else if (resolvedAssureId !== undefined) {
+          targetContrats = (await safeCall("STD_CONTRAT", "STD_CONTRAT", {
+            idAssure: resolvedAssureId,
+          })) as unknown as ExcaliburContratRecord[];
+        }
+
+        const scopeParams: Record<string, unknown> =
+          resolvedAssureId !== undefined
+            ? { idAssure: resolvedAssureId }
+            : { idContrat };
+
+        const [assureRows, quittanceRows, sinistreRows, dossierRows, fichierRows] =
+          await Promise.all([
+            resolvedAssure
+              ? Promise.resolve([resolvedAssure as unknown as Record<string, unknown>])
+              : resolvedAssureId !== undefined
+                ? safeCall("STD_ASSURE", "STD_ASSURE", { idAssure: resolvedAssureId })
+                : Promise.resolve([]),
+            safeCall("STD_QUITTANCE", "STD_QUITTANCE", scopeParams),
+            safeCall("STD_SINISTRE", "STD_SINISTRE", scopeParams),
+            safeCall("STD_GED_DOSSIER", "STD_GED_DOSSIER", scopeParams),
+            safeCall("STD_GED_FICHIER", "STD_GED_FICHIER", scopeParams),
+          ]);
+
+        if (!resolvedAssure && assureRows[0]) {
+          resolvedAssure = assureRows[0] as unknown as ExcaliburAssureRecord;
+        }
+
+        const quittances = quittanceRows as unknown as ExcaliburQuittanceRecord[];
+        const sinistresAll = sinistreRows as unknown as ExcaliburSinistreRecord[];
+        const gedDossiers = dossierRows as unknown as ExcaliburGedDossierRecord[];
+        const gedFichiers = fichierRows as unknown as ExcaliburGedFichierRecord[];
+
+        // Fetch fleet aliments in parallel where contract type implies fleet/risk items
+        const alimentsByContrat = new Map<number, Record<string, unknown>[]>();
+        await Promise.all(
+          targetContrats.map(async (c) => {
+            const typeCode = String(c.typeContrat ?? "").toUpperCase();
+            let ws: string | undefined;
+            if (typeCode.includes("SANTE")) ws = "STD_CONTRAT_ALIMENT_SANTE";
+            else if (typeCode.includes("FLOTTE") || typeCode.includes("AUTO"))
+              ws = "STD_CONTRAT_ALIMENT_AUTO";
+            else if (typeCode.includes("MULTI") || typeCode.includes("MRP") || typeCode.includes("MRH"))
+              ws = "STD_CONTRAT_ALIMENT_MULTI";
+
+            if (!ws) return;
+            const rows = await safeCall(`${ws}:${c.idContrat}`, ws, {
+              idContrat: c.idContrat,
+            });
+            alimentsByContrat.set(Number(c.idContrat), rows);
+          })
+        );
+
+        const applyBrokerAmounts =
+          (montantNouvelAvisTTC !== undefined || montantNouvelAvisHT !== undefined) &&
+          targetContrats.length === 1;
+
+        const avertissement =
+          (montantNouvelAvisTTC !== undefined || montantNouvelAvisHT !== undefined) &&
+          targetContrats.length > 1
+            ? "Plusieurs contrats sont rattachés à cet assuré : précisez idContrat pour appliquer montantNouvelAvisTTC/HT au contrat exact. L'analyse historique Excalibur est affichée ci-dessous pour chaque contrat."
+            : undefined;
+
+        const analyses: AnalyzeEcheanceResult[] = targetContrats.map((contrat) => {
+          const cId = Number(contrat.idContrat);
+          const sinistresContrat = sinistresAll.filter(
+            (s) => Number(s.idContrat) === cId
+          );
+          const sinistresAutresContratsCount = sinistresAll.filter(
+            (s) => Number(s.idContrat) !== cId
+          ).length;
+
+          return analyzeContractEcheance({
+            contrat,
+            assure: resolvedAssure,
+            quittances,
+            sinistresContrat,
+            sinistresAutresContratsCount,
+            gedDossiers,
+            gedFichiers,
+            alimentsFlotte: alimentsByContrat.get(cId) ?? [],
+            seuilAlertePourcent: seuil,
+            ...(applyBrokerAmounts
+              ? {
+                  montantNouvelAvisTTC,
+                  montantNouvelAvisHT,
+                  periodeMoisNouvelAvis,
+                }
+              : {}),
+          });
+        });
+
+        analyses.sort((a, b) => {
+          const alertA = a.decompositionHausse?.depasseSeuilAlerte ? 1 : 0;
+          const alertB = b.decompositionHausse?.depasseSeuilAlerte ? 1 : 0;
+          if (alertA !== alertB) return alertB - alertA;
+          const varA = a.decompositionHausse?.variationTTCPourcent ?? -999;
+          const varB = b.decompositionHausse?.variationTTCPourcent ?? -999;
+          return varB - varA;
+        });
+
+        const contratsEnAlerte = analyses.filter(
+          (a) => a.decompositionHausse?.depasseSeuilAlerte
+        ).length;
+
+        return {
+          found: targetContrats.length > 0,
+          assure: resolvedAssure,
+          seuilAlertePourcent: seuil,
+          totalContratsAnalyses: analyses.length,
+          contratsEnAlerte,
+          ...(avertissement ? { avertissement } : {}),
+          analyses,
+          sectionErrors,
         };
       })
   );

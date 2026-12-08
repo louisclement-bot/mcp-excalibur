@@ -38,7 +38,7 @@ export function registerChatGptTools(
         const qLower = q.toLowerCase();
         const results: Array<{ id: string; title: string; url: string }> = [];
 
-        const [assuresRes, contratsRes, sinistresRes, quittancesRes] =
+        const [assuresRes, contratsRes, sinistresRes, quittancesRes, gedFichiersRes] =
           await Promise.allSettled([
             client.call("STD_ASSURE", EXCALIBUR_ACTIONS.READ, {
               params: { recherche: { type: "nom", nom: q } },
@@ -46,6 +46,7 @@ export function registerChatGptTools(
             client.call("STD_CONTRAT", EXCALIBUR_ACTIONS.READ, {}),
             client.call("STD_SINISTRE", EXCALIBUR_ACTIONS.READ, {}),
             client.call("STD_QUITTANCE", EXCALIBUR_ACTIONS.READ, {}),
+            client.call("STD_GED_FICHIER", EXCALIBUR_ACTIONS.READ, {}),
           ]);
 
         if (assuresRes.status === "fulfilled") {
@@ -99,6 +100,19 @@ export function registerChatGptTools(
                 id: `quittance:${id}`,
                 title: `Quittance #${id} — ${qt.numeroQuittance ?? ""} (${qt.statutReglement ?? ""} ${qt.montantTTC ?? ""}€)`,
                 url: `excalibur://quittance/${id}`,
+              });
+            }
+          }
+        }
+
+        if (gedFichiersRes.status === "fulfilled") {
+          for (const f of extractDatas(gedFichiersRes.value.Resultat)) {
+            if (JSON.stringify(f).toLowerCase().includes(qLower)) {
+              const id = f.idFichier;
+              results.push({
+                id: `ged_fichier:${id}`,
+                title: `Fichier GED #${id} — ${f.nomFichier ?? ""} (${f.categorie ?? ""})`,
+                url: `excalibur://ged_fichier/${id}`,
               });
             }
           }
