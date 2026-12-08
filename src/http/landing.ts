@@ -43,10 +43,11 @@ export function renderLandingPage(opts: {
   const contactEmail = "louis-clement@webotit.ai";
 
   const promptsByAssistant = {
-    all: `Aide-moi à connecter mon logiciel de courtage Excalibur à mon assistant IA (ChatGPT, Claude ou Gemini) grâce au connecteur hébergé par Webotit.ai :
+    all: `Aide-moi à connecter mon logiciel de courtage Excalibur à mon assistant IA (ChatGPT, Claude, Gemini ou Microsoft Copilot) grâce au connecteur hébergé par Webotit.ai :
 
 1. Guide-moi pas à pas en français simple (je ne suis pas informaticien) selon l'outil que j'utilise :
    - Sur ChatGPT ou Claude (web / desktop) : dans Paramètres -> Connecteurs -> Ajouter un connecteur personnalisé, je dois coller l'URL sécurisée : ${mcpUrl} (ou ${mcpDemoUrl} pour tester immédiatement en mode démo sans identifiant).
+   - Sur Microsoft Copilot (Copilot Studio / Microsoft 365) : dans Outils -> Ajouter un outil -> Model Context Protocol (MCP) en mode Streamable HTTP, je dois coller l'URL : ${mcpUrl} (ou ${mcpDemoUrl} en mode démo).
    - Sur Gemini / Antigravity / Claude Code : installe et configure le connecteur open source depuis ${githubUrl} avec les 5 skills métier courtier du dossier skills/.
 
 2. Une fois connecté, vérifie d'abord la connexion (mode Démo ou mon cabinet Excalibur), puis affiche la synthèse 360° d'un premier assuré (contrats actifs, quittances impayées, sinistres et pièces GED).
@@ -79,6 +80,16 @@ export function renderLandingPage(opts: {
 1. Si tu es dans un assistant local (Antigravity / Gemini CLI), clone ${githubUrl}, exécute npm install puis npm run build, configure le serveur MCP excalibur (en mode démo lecture seule par défaut) et charge les 5 skills courtier du dossier skills/.
 2. Si tu es dans une interface web Gemini ou compatible MCP distant, utilise l'endpoint Streamable HTTP : ${mcpUrl} (ou ${mcpDemoUrl} pour la démo immédiate).
 3. Vérifie ensuite que la connexion répond et présente la synthèse 360° d'un premier assuré avec ses contrats, quittances impayées et sinistres.`,
+
+    copilot: `Aide-moi à connecter mon logiciel de courtage Excalibur à Microsoft Copilot (Copilot Studio / Microsoft 365) grâce au connecteur Webotit.ai :
+
+1. Rappelle-moi les étapes simples dans Copilot Studio :
+   - Ouvrir mon agent Copilot -> Outils (Tools) -> Ajouter un outil -> Model Context Protocol (MCP).
+   - Choisir le transport Streamable HTTP et coller l'URL : ${mcpUrl} (avec authentification OAuth 2.0 pour choisir le Mode Démo ou les clés de mon cabinet Excalibur), ou ${mcpDemoUrl} pour tester sans authentification.
+
+2. Une fois l'outil MCP actif, vérifie la connexion et présente la synthèse 360° d'un assuré du portefeuille (contrats actifs, échéances, quittances impayées, sinistres et pièces GED).
+
+3. Propose-moi ensuite 3 usages concrets pour mon cabinet et rappelle comment Webotit.ai accompagne les courtiers (formations IA finançables OPCO et agents sur mesure).`,
   };
 
   const scenarios: UsageScenario[] = [
@@ -146,7 +157,7 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
 
   const modeNotice = opts.demoMode
     ? "Instance publique hébergée par Webotit.ai, prête en mode Démo ou avec vos clés Excalibur."
-    : "Instance connectée prête pour ChatGPT, Claude et Gemini.";
+    : "Instance connectée prête pour ChatGPT, Claude, Gemini et Copilot.";
 
   const serializedAssistantPrompts = JSON.stringify(promptsByAssistant).replaceAll(
     "<",
@@ -159,8 +170,8 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Excalibur MCP par Webotit.ai : Connectez Excalibur à ChatGPT, Claude et Gemini</title>
-  <meta name="description" content="Connectez votre logiciel de courtage Excalibur à ChatGPT, Claude et Gemini en un copier-coller, sans aucune compétence informatique. Open source, zéro stockage, conforme RGPD.">
+  <title>Excalibur MCP par Webotit.ai : Connectez Excalibur à ChatGPT, Claude, Gemini et Copilot</title>
+  <meta name="description" content="Connectez votre logiciel de courtage Excalibur à ChatGPT, Claude, Gemini et Microsoft Copilot en un copier-coller, sans aucune compétence informatique. Open source, zéro stockage, conforme RGPD.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -466,7 +477,7 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
     /* Primary Hero Copy Prompt Button */
     .hero-cta-wrap {
       width: 100%;
-      max-width: 760px;
+      max-width: 840px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1137,12 +1148,12 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
       <div class="container hero-content">
         <h1>Connectez Excalibur &agrave; votre IA en un copier-coller.</h1>
         <p class="hero-lead">
-          Interrogez vos dossiers clients, contrats, quittances et sinistres depuis ChatGPT, Claude ou Gemini. Gratuit, h&eacute;berg&eacute;, sans rien installer.
+          Interrogez vos dossiers clients, contrats, quittances et sinistres depuis ChatGPT, Claude, Gemini ou Copilot. Gratuit, h&eacute;berg&eacute;, sans rien installer.
         </p>
 
         <div class="assistant-switch" role="tablist" aria-label="Choisir votre assistant IA">
           <button type="button" class="assistant-pill" role="tab" aria-selected="true" data-assistant="all" tabindex="0">
-            ChatGPT / Claude / Gemini
+            Toutes les IA
           </button>
           <button type="button" class="assistant-pill" role="tab" aria-selected="false" data-assistant="chatgpt" tabindex="-1">
             ChatGPT
@@ -1153,12 +1164,15 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
           <button type="button" class="assistant-pill" role="tab" aria-selected="false" data-assistant="gemini" tabindex="-1">
             Gemini
           </button>
+          <button type="button" class="assistant-pill" role="tab" aria-selected="false" data-assistant="copilot" tabindex="-1">
+            Copilot
+          </button>
         </div>
 
         <div class="hero-cta-wrap">
           <button type="button" class="btn-hero-copy" id="hero-copy-btn">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            <span id="hero-copy-label">Copier le prompt pour configurer Excalibur avec ChatGPT / Claude / Gemini</span>
+            <span id="hero-copy-label">Copier le prompt pour configurer Excalibur avec ChatGPT / Claude / Gemini / Copilot</span>
           </button>
           <p class="hero-subnote">${escapeHtml(modeNotice)}</p>
         </div>
@@ -1210,7 +1224,7 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
           </div>
           <div class="step-col">
             <span class="step-index">02</span>
-            <h3>Collez-le dans ChatGPT, Claude ou Gemini</h3>
+            <h3>Collez-le dans ChatGPT, Claude, Gemini ou Copilot</h3>
             <p>
               Votre assistant vous indique o&ugrave; coller le lien du connecteur et propose au choix le Mode D&eacute;mo ou vos cl&eacute;s Excalibur.
             </p>
@@ -1376,10 +1390,11 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
       var SCENARIOS = ${serializedScenarios};
 
       var LABELS = {
-        all: 'Copier le prompt pour configurer Excalibur avec ChatGPT / Claude / Gemini',
+        all: 'Copier le prompt pour configurer Excalibur avec ChatGPT / Claude / Gemini / Copilot',
         chatgpt: 'Copier le prompt pour configurer Excalibur avec ChatGPT',
         claude: 'Copier le prompt pour configurer Excalibur avec Claude',
-        gemini: 'Copier le prompt pour configurer Excalibur avec Gemini'
+        gemini: 'Copier le prompt pour configurer Excalibur avec Gemini',
+        copilot: 'Copier le prompt pour configurer Excalibur avec Copilot'
       };
 
       var activeAssistant = 'all';

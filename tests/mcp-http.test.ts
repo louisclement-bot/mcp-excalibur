@@ -182,6 +182,7 @@ describe("MCP Streamable HTTP + Landing + OAuth 2.1", () => {
       expect(html).toContain("ChatGPT");
       expect(html).toContain("Claude");
       expect(html).toContain("Gemini");
+      expect(html).toContain("Copilot");
       expect(html).toContain("hero-canvas");
       expect(html).toContain("Copier le prompt pour configurer Excalibur");
       expect(html).toContain("/mcp");

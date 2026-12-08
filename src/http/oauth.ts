@@ -364,7 +364,7 @@ export class McpOAuthProvider {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Connecter Excalibur à ChatGPT, Claude ou Gemini · Webotit.ai</title>
+  <title>Connecter Excalibur à ChatGPT, Claude, Gemini ou Copilot · Webotit.ai</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -527,7 +527,7 @@ export class McpOAuthProvider {
       <span class="brand-title">Excalibur MCP</span>
       <span class="brand-by">Propulsé par Webotit.ai</span>
     </div>
-    <h1>Connecter Excalibur à ChatGPT, Claude ou Gemini</h1>
+    <h1>Connecter Excalibur à ChatGPT, Claude, Gemini ou Copilot</h1>
     <p class="subtitle">
       L'application <strong>${escapeHtml(clientLabel)}</strong> demande l'accès aux outils Excalibur
       (<code>${escapeHtml(scope)}</code>). Choisissez votre mode de connexion :

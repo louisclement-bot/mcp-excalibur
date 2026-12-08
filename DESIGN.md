@@ -1,7 +1,7 @@
 # DESIGN.md — Lumen Vault (Orbital Precision AI)
 
 > Système de design officiel de **Excalibur MCP par Webotit.ai** (`https://mcp-excalibur.vercel.app/`).  
-> Mode de surface : **Persuade** — destiné à des courtiers en assurance non techniques souhaitant connecter Excalibur à **ChatGPT**, **Claude** ou **Gemini** en un simple copier-coller.
+> Mode de surface : **Persuade** — destiné à des courtiers en assurance non techniques souhaitant connecter Excalibur à **ChatGPT**, **Claude**, **Gemini** ou **Microsoft Copilot** en un simple copier-coller.
 
 ---
 
@@ -11,8 +11,8 @@
 - **Clarté immédiate pour un public non technique** :
   - Aucun jargon développeur au-dessus de la ligne de flottaison.
   - Aucun formulaire complexe ni mur de code dans l'écran d'ouverture.
-  - Un **bouton principal unique et évident** : **« Copier le prompt pour configurer Excalibur avec ChatGPT / Claude / Gemini »**.
-- **Signature 3D Three.js** : Un canvas WebGL plein écran en arrière-plan du hero rend un **Noyau Géodésique Excalibur** entouré de **3 anneaux orbitaux lumineux et flux de particules** (représentant ChatGPT, Claude et Gemini), avec parallaxe amortie au curseur et impulsion lumineuse au clic de copie.
+  - Un **bouton principal unique et évident** : **« Copier le prompt pour configurer Excalibur avec ChatGPT / Claude / Gemini / Copilot »**.
+- **Signature 3D Three.js** : Un canvas WebGL plein écran en arrière-plan du hero rend un **Noyau Géodésique Excalibur** entouré de **3 anneaux orbitaux lumineux et flux de particules** (représentant ChatGPT, Claude, Gemini et Copilot), avec parallaxe amortie au curseur et impulsion lumineuse au clic de copie.
 
 ---
 
@@ -58,8 +58,8 @@
    - Canvas `#hero-canvas` en arrière-plan pleine largeur/hauteur avec dégradé de lisibilité radial derrière le texte.
    - `<h1>` direct (aucun eyebrow/kicker au-dessus du titre) : *Connectez Excalibur à votre IA en un copier-coller.*
    - Sous-titre court (<= 25 mots) en français clair.
-   - Sélecteur segmenté connecté : `ChatGPT / Claude / Gemini` | `ChatGPT` | `Claude` | `Gemini`.
-   - **Bouton d'action primaire large et lumineux** : `Copier le prompt pour configurer Excalibur avec ChatGPT / Claude / Gemini` (adapté dynamiquement à l'IA sélectionnée).
+   - Sélecteur segmenté connecté : `Toutes les IA` | `ChatGPT` | `Claude` | `Gemini` | `Copilot`.
+   - **Bouton d'action primaire large et lumineux** : `Copier le prompt pour configurer Excalibur avec ChatGPT / Claude / Gemini / Copilot` (adapté dynamiquement à l'IA sélectionnée).
    - Tiroir dépliable discret `<details>` : *Afficher le prompt et les liens directs du connecteur* (contenant le prompt lisible et la copie en 1 clic des URLs `/mcp` et `/mcp/demo`).
 3. **Trois gestes, zéro informatique** : 3 étapes horizontales séparées par des filets `1px` (`Copier`, `Coller`, `Interroger`).
 4. **Exemples d'usages immédiats** : Workbench interactif à 2 colonnes (liste cliquable de 4 cas d'usage courtier à gauche, aperçu lisible + bouton **Copier ce prompt** à droite).
