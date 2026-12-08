@@ -55,10 +55,10 @@ export function renderLandingPage(opts: {
    - Claude Code : exécute \`${claudeCodeCmd}\`
    - Antigravity / Cursor / Gemini CLI : ajoute dans ma configuration MCP le serveur distant \`excalibur\` en mode HTTP avec l'URL : ${mcpUrl}
 
-2. Si tu es un chat web (ChatGPT, Claude.ai ou Copilot), guide-moi en 3 clics en français simple (je ne suis pas informaticien) :
-   - ChatGPT / Claude.ai : Paramètres -> Connecteurs -> Créer / Ajouter un connecteur personnalisé, puis coller : ${mcpUrl} (ou ${mcpDemoUrl} pour tester sans identifiant).
-   - Claude Desktop (Mac / Windows) : télécharger et double-cliquer sur l'extension 1-clic ${mcpbUrl}
+2. Si tu es un chat web ou application (ChatGPT, Claude Web / Desktop / Mobile, ou Copilot), guide-moi en 3 clics en français simple (je ne suis pas informaticien, sans rien installer sur mon ordinateur) :
+   - ChatGPT / Claude (Web & Desktop) : Paramètres -> Connecteurs -> Créer / Ajouter un connecteur personnalisé, puis coller : ${mcpUrl} (ou ${mcpDemoUrl} pour tester sans identifiant).
    - Microsoft Copilot Studio : Outils -> Ajouter un outil -> MCP -> Streamable HTTP avec l'URL : ${mcpUrl}
+   - (Option 100 % locale réservée aux DSI pour Claude Desktop uniquement : ${mcpbUrl})
 
 3. Une fois connecté, vérifie d'abord la connexion (Mode Démo ou mon cabinet Excalibur), puis affiche la synthèse 360° d'un premier assuré (contrats actifs, quittances impayées, sinistres et GED).`,
 
@@ -73,13 +73,13 @@ export function renderLandingPage(opts: {
 
 3. Propose-moi ensuite 3 usages quotidiens pour mon cabinet et rappelle comment approfondir avec Webotit.ai (formations IA finançables OPCO).`,
 
-    claude: `Aide-moi à connecter mon logiciel de courtage Excalibur à Claude grâce au connecteur Webotit.ai :
+    claude: `Aide-moi à connecter mon logiciel de courtage Excalibur à Claude grâce au connecteur distant Webotit.ai (zéro programme installé sur mon ordinateur) :
 
 1. Selon l'application que j'utilise :
    - Si tu es Claude Code, exécute directement la commande :
      ${claudeCodeCmd}
-   - Si tu es Claude Desktop (Mac / Windows), indique-moi de télécharger et double-cliquer sur le module 1-clic : ${mcpbUrl}
-   - Si tu es Claude.ai (Web), guide-moi en 3 clics : Paramètres -> Connecteurs -> Ajouter un connecteur personnalisé, nommer « Excalibur » et coller l'URL : ${mcpUrl}
+   - Si tu es Claude (Web, Claude Desktop Mac/Windows ou Mobile) — méthode recommandée sans avertissement d'accès ordinateur : guide-moi en 3 clics dans Paramètres -> Connecteurs -> Ajouter un connecteur personnalisé, nommer « Excalibur » et coller l'URL : ${mcpUrl} (ou ${mcpDemoUrl} pour tester en Mode Démo).
+   - (Option 100 % locale réservée aux DSI : extension Claude Desktop ${mcpbUrl})
 
 2. Une fois connecté, vérifie le statut (Mode Démo ou mon cabinet) et présente la synthèse 360° d'un assuré du portefeuille (contrats, impayés, sinistres, pièces GED).`,
 
@@ -626,13 +626,55 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
       color: var(--state-emerald);
     }
 
-    .companion-action-mcpb {
-      border-color: rgba(56, 189, 248, 0.35);
-      color: var(--accent-cyan);
+    .local-dsi-details {
+      margin-top: 6px;
+      border-top: 1px solid var(--border-hairline);
+      padding-top: 10px;
     }
 
-    .companion-action-mcpb[hidden] {
+    .local-dsi-details summary {
+      cursor: pointer;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--ink-muted);
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 160ms var(--ease-out);
+    }
+
+    .local-dsi-details summary::-webkit-details-marker {
       display: none;
+    }
+
+    .local-dsi-details summary:hover {
+      color: var(--ink-secondary);
+    }
+
+    .local-dsi-body {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .local-dsi-body p {
+      margin: 0;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .local-dsi-link {
+      align-self: flex-start;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--accent-cyan);
     }
 
     .hero-subnote {
@@ -1751,10 +1793,6 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
             <a href="#onboarding" class="companion-action">
               <span>Assistant de connexion guid&eacute; &darr;</span>
             </a>
-            <a href="${safeMcpbPath}" download class="companion-action companion-action-mcpb" id="companion-mcpb-link">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span>Extension 1-clic Claude Desktop (.mcpb)</span>
-            </a>
           </div>
 
           <p class="hero-subnote">${escapeHtml(modeNotice)}</p>
@@ -1927,27 +1965,29 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
               </article>
 
               <article class="ai-card">
-                <h3>Claude</h3>
+                <h3>Claude (Web, Desktop &amp; Mobile) &mdash; Recommand&eacute;</h3>
                 <p>
-                  Choisissez Claude sur le web ou l&rsquo;application de bureau Mac / Windows sans passer par un terminal.
+                  Dans <strong>Claude.ai</strong> ou <strong>Claude Desktop</strong>, ouvrez <strong>Param&egrave;tres &rarr; Connecteurs &rarr; Ajouter un connecteur personnalis&eacute;</strong> et collez l&rsquo;URL ci-dessous. Z&eacute;ro code sur votre ordinateur, aucun avertissement d&rsquo;acc&egrave;s syst&egrave;me et synchronisation automatique entre Web, Mac/Windows et Mobile.
                 </p>
-                <div class="claude-split">
-                  <div class="claude-branch">
-                    <span class="claude-branch-title">Claude.ai (Web)</span>
-                    <p>Param&egrave;tres &rarr; Connecteurs &rarr; Ajouter un connecteur personnalis&eacute;.</p>
-                    <div class="inline-code-bar">
-                      <code>${safeMcpUrl}</code>
-                      <button type="button" class="btn-mini-copy" data-copy-text="${safeMcpUrl}" data-default-label="Copier">Copier</button>
-                    </div>
-                  </div>
-                  <div class="claude-branch">
-                    <span class="claude-branch-title">Claude Desktop (Mac / Windows)</span>
-                    <p>Double-clic sur le fichier t&eacute;l&eacute;charg&eacute;, z&eacute;ro terminal.</p>
-                    <a href="${safeMcpbPath}" download class="btn-cyan">
-                      T&eacute;l&eacute;charger excalibur-mcp.mcpb
+                <div class="inline-code-bar">
+                  <code>${safeMcpUrl}</code>
+                  <button type="button" class="btn-mini-copy" data-copy-text="${safeMcpUrl}" data-default-label="Copier">Copier</button>
+                </div>
+                <div class="inline-code-bar">
+                  <code>${safeMcpDemoUrl}</code>
+                  <button type="button" class="btn-mini-copy" data-copy-text="${safeMcpDemoUrl}" data-default-label="Copier D&eacute;mo">Copier D&eacute;mo</button>
+                </div>
+                <details class="local-dsi-details">
+                  <summary>Option 100 % locale (DSI) : extension Claude Desktop (.mcpb) &darr;</summary>
+                  <div class="local-dsi-body">
+                    <p>
+                      Un module local <code>.mcpb</code> s&rsquo;ex&eacute;cute sur votre poste : Claude Desktop affiche donc par d&eacute;faut son avertissement g&eacute;n&eacute;rique d&rsquo;acc&egrave;s ordinateur, m&ecirc;me si ce connecteur n&rsquo;acc&egrave;de &agrave; aucun fichier local. Pr&eacute;f&eacute;rez le connecteur distant ci-dessus sauf contrainte DSI.
+                    </p>
+                    <a href="${safeMcpbPath}" download class="local-dsi-link">
+                      T&eacute;l&eacute;charger excalibur-mcp.mcpb (option locale)
                     </a>
                   </div>
-                </div>
+                </details>
               </article>
 
               <article class="ai-card">
@@ -2183,7 +2223,6 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
       var heroCopyBtn = document.getElementById('hero-copy-btn');
       var heroCopyLabel = document.getElementById('hero-copy-label');
       var heroPromptPreview = document.getElementById('hero-prompt-preview');
-      var companionMcpbLink = document.getElementById('companion-mcpb-link');
 
       window.addEventListener('scroll', function () {
         if (!topbar) return;
@@ -2242,9 +2281,6 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
         }
         if (heroPromptPreview) {
           heroPromptPreview.textContent = ASSISTANT_PROMPTS[key];
-        }
-        if (companionMcpbLink) {
-          companionMcpbLink.hidden = !(key === 'all' || key === 'claude');
         }
         if (window.__excaliburPulse) {
           window.__excaliburPulse(0.7);

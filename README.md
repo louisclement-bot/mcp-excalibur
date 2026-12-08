@@ -13,8 +13,8 @@ Le portail hébergé par **Webotit.ai** réunit tout le nécessaire pour démarr
 | Accès hébergé | URL | Usage recommandé |
 | :--- | :--- | :--- |
 | **Portail & Assistant d'onboarding 3 étapes** | `https://mcp-excalibur.vercel.app/#onboarding` | **Point d'entrée guidé** — testez vos accès Excalibur en direct (`POST /api/test-connection`), copiez l'email pour Net-Consult ou branchez ChatGPT / Claude / Gemini / Copilot. |
-| **Connecteur OAuth 2.1 (Démo ou Cabinet)** | `https://mcp-excalibur.vercel.app/mcp` | **Recommandé** — ChatGPT, Claude.ai, Copilot Studio, Claude Code, Antigravity. Choisissez le *Mode Démo* ou saisissez vos accès Excalibur (chiffrés à la volée, zéro stockage). |
-| **Extension 1-clic Claude Desktop (`.mcpb`)** | `https://mcp-excalibur.vercel.app/downloads/excalibur-mcp.mcpb` | **Zéro terminal sur Mac / Windows** — téléchargez le bundle, double-cliquez pour l'installer dans Claude Desktop et renseignez vos accès dans l'interface. |
+| **Connecteur OAuth 2.1 (Démo ou Cabinet)** | `https://mcp-excalibur.vercel.app/mcp` | **Recommandé** — ChatGPT, **Claude (Web, Desktop & Mobile)**, Copilot Studio, Claude Code, Antigravity. Zéro accès à votre ordinateur, zéro avertissement système ; choisissez le *Mode Démo* ou saisissez vos accès Excalibur (chiffrés à la volée, zéro stockage). |
+| **Option 100 % locale Claude Desktop (`.mcpb` / DSI)** | `https://mcp-excalibur.vercel.app/downloads/excalibur-mcp.mcpb` | Pour les DSI exigeant une exécution locale sans relais cloud *(remarque : Claude Desktop affiche un avertissement standard d'accès ordinateur pour tout `.mcpb` local non référencé, bien que ce connecteur ne touche aucun fichier local)*. |
 | **Test instantané (sans authentification)** | `https://mcp-excalibur.vercel.app/mcp/demo` | Découverte immédiate sur un portefeuille fictif de démonstration (`CABINET HORIZON COURTAGE SAS`, `ATELIER VAL DE SEINE SARL`, etc.). |
 
 ### En ligne de commande (Claude Code) en 1 seconde

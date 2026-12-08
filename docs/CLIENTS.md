@@ -47,8 +47,8 @@ Bien cordialement,
 
 | Méthode / URL | Usage |
 | :--- | :--- |
-| **`https://mcp-excalibur.vercel.app/mcp`** | **Connexion principale OAuth 2.1 + Zero-Storage** (ChatGPT, Claude.ai, Copilot Studio, Claude Code, Antigravity). Permet de choisir le **Mode Démo** ou **Mon cabinet Excalibur** (identifiants chiffrés AES-256-GCM uniquement dans votre jeton OAuth). |
-| **`https://mcp-excalibur.vercel.app/downloads/excalibur-mcp.mcpb`** | **Extension 1-clic Claude Desktop (Mac / Windows)**. Téléchargez, double-cliquez, renseignez vos paramètres dans la fenêtre Claude Desktop : zéro terminal, zéro fichier JSON. |
+| **`https://mcp-excalibur.vercel.app/mcp`** | **Connexion principale OAuth 2.1 + Zero-Storage (recommandée)** — ChatGPT, **Claude (Web, Desktop Mac/Windows & Mobile)**, Copilot Studio, Claude Code, Antigravity. **Zéro accès à votre ordinateur** (pas d'avertissement d'extension locale). Permet de choisir le **Mode Démo** ou **Mon cabinet Excalibur** (identifiants chiffrés AES-256-GCM uniquement dans votre jeton OAuth). |
+| **`https://mcp-excalibur.vercel.app/downloads/excalibur-mcp.mcpb`** | **Option 100 % locale Claude Desktop (DSI)** — exécution directe depuis le poste sans relais cloud (Mac / Windows, zéro terminal). |
 | **`https://mcp-excalibur.vercel.app/mcp/demo`** | **Test instantané sans authentification** sur données fictives (`CABINET HORIZON COURTAGE SAS`, `ATELIER VAL DE SEINE SARL`, etc.). |
 
 ---
@@ -70,9 +70,11 @@ ChatGPT prend en charge nativement l'URL distante avec OAuth 2.1 + PKCE et les o
 
 ---
 
-## 2. Claude.ai (Web / Mobile — Custom Connector sans coder)
+## 2. Claude (Web, Desktop Mac/Windows & Mobile — Recommandé)
 
-1. Ouvrez **Claude.ai → Settings → Connectors → Add custom connector**.
+L'utilisation du **Connecteur personnalisé distant** est la méthode la plus simple et la plus rassurante : **aucun programme ne s'exécute sur votre ordinateur**, Claude n'affiche donc pas l'avertissement système d'accès à vos fichiers locaux, et le connecteur se synchronise automatiquement entre Claude.ai, Claude Desktop et l'application mobile.
+
+1. Ouvrez **Claude.ai** (ou **Claude Desktop → Paramètres**) **→ Connectors → Add custom connector** *(Ajouter un connecteur personnalisé)*.
 2. Saisissez :
    - **Nom** : `Excalibur`
    - **URL** : `https://mcp-excalibur.vercel.app/mcp`
@@ -82,15 +84,17 @@ ChatGPT prend en charge nativement l'URL distante avec OAuth 2.1 + PKCE et les o
 
 ---
 
-## 3. Claude Desktop (Mac / Windows)
+## 3. Claude Desktop — Options locales (DSI / sans relais cloud)
 
-### Option A — Extension 1-clic `.mcpb` (recommandée, zéro terminal)
-1. Téléchargez l'extension officielle : [`https://mcp-excalibur.vercel.app/downloads/excalibur-mcp.mcpb`](https://mcp-excalibur.vercel.app/downloads/excalibur-mcp.mcpb).
+### Option A — Connecteur distant (Recommandé pour 95 % des cabinets)
+Connectez simplement votre compte via la section 2 ci-dessus (`https://mcp-excalibur.vercel.app/mcp`) dans **Claude Desktop → Paramètres → Connecteurs** : zéro installation locale et aucun avertissement d'accès au poste.
+
+### Option B — Extension 100 % locale `.mcpb` (DSI / flux directs poste → Excalibur)
+> **À savoir avant l'installation :** pour toute extension `.mcpb` locale non issue du répertoire vérifié par Anthropic, Claude Desktop affiche automatiquement un message générique indiquant *« L'installation accordera à cette extension l'accès à tout ce qui se trouve sur votre ordinateur »* (car un `.mcpb` démarre un processus Node.js localement sur le poste). **Notre extension `mcp-excalibur` est open source et n'accède à aucun fichier de votre ordinateur** — elle appelle uniquement l'API Excalibur. Si votre cabinet n'a pas de contrainte d'exécution locale stricte, préférez l'**Option A (Connecteur distant)** qui évite totalement cet écran.
+
+1. Téléchargez le module : [`https://mcp-excalibur.vercel.app/downloads/excalibur-mcp.mcpb`](https://mcp-excalibur.vercel.app/downloads/excalibur-mcp.mcpb).
 2. **Double-cliquez** sur le fichier `excalibur-mcp.mcpb` : Claude Desktop l'installe automatiquement.
 3. Dans les réglages de l'extension, choisissez le mode démo (`mock_mode`) ou renseignez votre `base_url`, `api_key`, `id_cloud` et `entite` (gardez `read_only` activé).
-
-### Option B — Via le connecteur Claude.ai
-Si votre application Claude Desktop est connectée à votre compte Claude.ai, le connecteur ajouté en section 2 apparaît directement.
 
 ### Option C — En local via Stdio (`claude_desktop_config.json`)
 Pour les développeurs exécutant le dépôt localement après `npm run build` :  
