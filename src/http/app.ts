@@ -8,6 +8,14 @@ import express, { type Express, type NextFunction, type Request, type Response }
 import type { ExcaliburConfig, HttpServerConfig } from "../config.js";
 import { ExcaliburClient } from "../excalibur/client.js";
 import { createExcaliburMcpServer } from "../mcp/server.js";
+import {
+  buildHomepageLinkHeader,
+  mountAgentFriendly404,
+  mountAgentReadinessRoutes,
+  renderHomepageMarkdown,
+  sendMarkdown,
+  wantsMarkdown,
+} from "./agent-readiness.js";
 import { testExcaliburConnection } from "./connection-tester.js";
 import { renderLandingPage } from "./landing.js";
 import { McpOAuthProvider, resolvePublicUrl } from "./oauth.js";
@@ -116,6 +124,12 @@ export function createHttpApp(
 
   app.get("/", (req, res) => {
     const publicUrl = resolvePublicUrl(req, httpConfig);
+    res.setHeader("Link", buildHomepageLinkHeader(publicUrl));
+    res.vary("Accept");
+    if (wantsMarkdown(req)) {
+      sendMarkdown(res, renderHomepageMarkdown(publicUrl, GITHUB_URL));
+      return;
+    }
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.send(
       renderLandingPage({
@@ -169,9 +183,12 @@ export function createHttpApp(
         "Content-Disposition",
         'attachment; filename="excalibur-mcp.mcpb"'
       )
+      .setHeader("X-Robots-Tag", "noindex, nofollow")
       .setHeader("Cache-Control", "public, max-age=300")
       .send(content);
   });
+
+  mountAgentReadinessRoutes(app, client, httpConfig);
 
   let oauthProvider: McpOAuthProvider | undefined;
   if (httpConfig.authMode === "oauth") {
@@ -209,7 +226,7 @@ export function createHttpApp(
           .status(401)
           .setHeader(
             "WWW-Authenticate",
-            `Bearer resource_metadata="${publicUrl}/.well-known/oauth-protected-resource"`
+            `Bearer resource_metadata="${publicUrl}/.well-known/oauth-protected-resource/mcp"`
           )
           .json({ error: "unauthorized", message: "Jeton OAuth manquant ou expiré." });
         return;
@@ -274,6 +291,8 @@ export function createHttpApp(
 
   app.get("/mcp", authenticateMcp, methodNotAllowedMcp);
   app.delete("/mcp", authenticateMcp, methodNotAllowedMcp);
+
+  mountAgentFriendly404(app, httpConfig);
 
   return app;
 }

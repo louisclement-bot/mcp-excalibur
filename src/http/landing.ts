@@ -219,6 +219,55 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
     "<",
     "\\u003c"
   );
+  const jsonLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        name: "Excalibur MCP",
+        applicationCategory: "BusinessApplication",
+        operatingSystem: "Web, macOS, Windows, Linux",
+        url: `${baseUrl}/`,
+        description:
+          "Connecteur MCP open source (MIT) permettant aux courtiers en assurance de connecter Excalibur V11 (Net-Consult International) à ChatGPT, Claude, Gemini et Microsoft Copilot en zéro stockage.",
+        keywords:
+          "Excalibur MCP, Net-Consult Excalibur API, courtier assurance IA, avis d'échéance Excalibur, Webotit",
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "EUR",
+        },
+        publisher: {
+          "@id": `${baseUrl}/#organization`,
+        },
+      },
+      {
+        "@type": "Organization",
+        "@id": `${baseUrl}/#organization`,
+        name: "Webotit.ai",
+        url: webotitUrl,
+        email: contactEmail,
+        sameAs: [webotitUrl, githubUrl],
+        contactPoint: {
+          "@type": "ContactPoint",
+          contactType: "customer support",
+          email: contactEmail,
+          availableLanguage: ["French", "English"],
+        },
+        address: {
+          "@type": "PostalAddress",
+          addressCountry: "FR",
+          addressLocality: "Paris",
+        },
+        knowsAbout: [
+          "Excalibur MCP",
+          "Courtage en assurance",
+          "Intelligence Artificielle",
+          "Formations IA OPCO",
+        ],
+      },
+    ],
+  }).replaceAll("<", "\\u003c");
 
   return `<!DOCTYPE html>
 <html lang="fr">
@@ -227,6 +276,22 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Excalibur MCP par Webotit.ai : Connectez Excalibur &agrave; ChatGPT, Claude, Gemini et Copilot</title>
   <meta name="description" content="Connectez votre logiciel de courtage Excalibur &agrave; ChatGPT, Claude, Gemini et Microsoft Copilot en un copier-coller, sans aucune comp&eacute;tence informatique. Open source, z&eacute;ro stockage, conforme RGPD.">
+  <meta name="keywords" content="Excalibur MCP, Net-Consult Excalibur API, courtier assurance IA, avis d'échéance Excalibur, Webotit, ChatGPT Excalibur, Claude MCP, Copilot Studio">
+  <link rel="canonical" href="${escapeHtml(baseUrl)}/">
+  <link rel="ai-catalog" href="/.well-known/ai-catalog.json">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Excalibur MCP par Webotit.ai">
+  <meta property="og:title" content="Excalibur MCP par Webotit.ai : Connectez Excalibur à votre IA">
+  <meta property="og:description" content="Connecteur MCP open source pour Excalibur V11 (dossiers 360°, avis d'échéance, impayés, sinistres et GED) compatible ChatGPT, Claude, Gemini et Copilot.">
+  <meta property="og:url" content="${escapeHtml(baseUrl)}/">
+  <meta property="og:image" content="${escapeHtml(baseUrl)}/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.">
+  <meta name="agent:endpoint" content="${escapeHtml(baseUrl)}/.well-known/search?q={query}">
+  <meta name="agent:method" content="GET">
+  <meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/">
+  <script type="application/ld+json">${jsonLd}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -1885,23 +1950,23 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
               <p>
                 Renseignez vos 4 param&egrave;tres pour contr&ocirc;ler imm&eacute;diatement que votre serveur Excalibur r&eacute;pond en lecture seule.
               </p>
-              <form id="live-test-form">
+              <form id="live-test-form" toolname="test_excalibur_connection" tooldescription="Test live Excalibur V11 webservices connectivity (zero-storage, HTTPS only, auto-detects API key header)">
                 <div class="ob-form-grid">
                   <div class="field-group">
                     <label for="ex-base-url">URL Excalibur</label>
-                    <input type="url" id="ex-base-url" class="field-input" placeholder="https://extranet.votre-cabinet.fr/excalibur/ws" required>
+                    <input type="url" id="ex-base-url" name="baseUrl" class="field-input" placeholder="https://extranet.votre-cabinet.fr/excalibur/ws" toolparamdescription="Base HTTPS URL of the Excalibur V11 webservices" required>
                   </div>
                   <div class="field-group">
                     <label for="ex-api-key">Cl&eacute; API</label>
-                    <input type="password" id="ex-api-key" class="field-input" placeholder="Votre cl&eacute; Webservice Excalibur" autocomplete="off" required>
+                    <input type="password" id="ex-api-key" name="apiKey" class="field-input" placeholder="Votre cl&eacute; Webservice Excalibur" autocomplete="off" toolparamdescription="Excalibur WEBSERVICE.EXCALIBUR.APIKEY secret" required>
                   </div>
                   <div class="field-group">
                     <label for="ex-id-cloud">IDCloud (5 caract&egrave;res)</label>
-                    <input type="text" id="ex-id-cloud" class="field-input" placeholder="Ex. EX001" maxlength="16" required>
+                    <input type="text" id="ex-id-cloud" name="idCloud" class="field-input" placeholder="Ex. EX001" maxlength="16" toolparamdescription="5-character Excalibur IDCloud license code" required>
                   </div>
                   <div class="field-group">
                     <label for="ex-entite">Entit&eacute;</label>
-                    <input type="text" id="ex-entite" class="field-input" placeholder="Ex. 001" maxlength="32" required>
+                    <input type="text" id="ex-entite" name="entite" class="field-input" placeholder="Ex. 001" maxlength="32" toolparamdescription="Excalibur entity or database name" required>
                   </div>
                 </div>
                 <div class="ob-form-actions">
@@ -1983,7 +2048,7 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
                     <p>
                       Un module local <code>.mcpb</code> s&rsquo;ex&eacute;cute sur votre poste : Claude Desktop affiche donc par d&eacute;faut son avertissement g&eacute;n&eacute;rique d&rsquo;acc&egrave;s ordinateur, m&ecirc;me si ce connecteur n&rsquo;acc&egrave;de &agrave; aucun fichier local. Pr&eacute;f&eacute;rez le connecteur distant ci-dessus sauf contrainte DSI.
                     </p>
-                    <a href="${safeMcpbPath}" download class="local-dsi-link">
+                    <a href="${safeMcpbPath}" download rel="nofollow" class="local-dsi-link">
                       T&eacute;l&eacute;charger excalibur-mcp.mcpb (option locale)
                     </a>
                   </div>
@@ -2196,6 +2261,11 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
         Projet Open Source ind&eacute;pendant cr&eacute;&eacute; par <a href="${webotitUrl}" target="_blank" rel="noopener noreferrer">Webotit.ai</a> &agrave; partir des webservices standards Excalibur (Net-Consult International).
       </span>
       <div class="footer-links">
+        <a href="${escapeHtml(baseUrl)}/docs">Documentation API</a>
+        <a href="${escapeHtml(baseUrl)}/about">&Agrave; propos</a>
+        <a href="${escapeHtml(baseUrl)}/contact">Contact</a>
+        <a href="${escapeHtml(baseUrl)}/privacy">Confidentialit&eacute; &amp; RGPD</a>
+        <a href="${escapeHtml(baseUrl)}/llms.txt">llms.txt</a>
         <a href="${safeGithubUrl}" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="${webotitUrl}" target="_blank" rel="noopener noreferrer">www.webotit.ai</a>
         <a href="mailto:${contactEmail}">${contactEmail}</a>
@@ -2615,6 +2685,110 @@ Propose-moi un plan concret : automatisations rapides autour d'Excalibur, progra
             flashButton(scenCopyBtn, span, 'Prompt copi\u00e9 \u2713', function () { return def; });
           });
         });
+      }
+
+      // WebMCP registration (Chrome / browser AI agents)
+      var webMcpContext = document.modelContext || navigator.modelContext;
+      if (webMcpContext && typeof webMcpContext.registerTool === 'function') {
+        var webMcpAbort = typeof AbortController === 'function' ? new AbortController() : null;
+        var webMcpOpts = webMcpAbort ? { signal: webMcpAbort.signal } : undefined;
+        if (webMcpAbort) {
+          window.addEventListener('pagehide', function () {
+            webMcpAbort.abort();
+          });
+        }
+
+        try {
+          Promise.resolve(
+            webMcpContext.registerTool(
+              {
+                name: 'select_ai_assistant',
+                description: 'Select target AI assistant (all, chatgpt, claude, gemini, copilot) and return ready-to-paste setup prompt and MCP connector URLs.',
+                inputSchema: {
+                  type: 'object',
+                  properties: {
+                    assistant: {
+                      type: 'string',
+                      enum: ['all', 'chatgpt', 'claude', 'gemini', 'copilot'],
+                      description: 'Target AI assistant identifier'
+                    }
+                  },
+                  required: ['assistant']
+                },
+                execute: function (args) {
+                  var key = args && args.assistant ? String(args.assistant) : 'all';
+                  if (!ASSISTANT_PROMPTS[key]) key = 'all';
+                  selectAssistant(key);
+                  return Promise.resolve({
+                    assistant: key,
+                    prompt: ASSISTANT_PROMPTS[key],
+                    mcpUrl: URLS.mcpUrl,
+                    mcpDemoUrl: URLS.mcpDemoUrl
+                  });
+                }
+              },
+              webMcpOpts
+            )
+          ).catch(function () {});
+
+          Promise.resolve(
+            webMcpContext.registerTool(
+              {
+                name: 'get_brokerage_scenario_prompt',
+                description: 'Select an insurance brokerage workflow scenario (rdv, echeance, impayes, sinistre, diagnostic) and return its prompt.',
+                inputSchema: {
+                  type: 'object',
+                  properties: {
+                    scenarioId: {
+                      type: 'string',
+                      enum: ['rdv', 'echeance', 'impayes', 'sinistre', 'diagnostic'],
+                      description: 'Scenario identifier'
+                    }
+                  },
+                  required: ['scenarioId']
+                },
+                execute: function (args) {
+                  var sid = args && args.scenarioId ? String(args.scenarioId) : 'echeance';
+                  selectScenario(sid);
+                  var item = SCENARIOS.find(function (s) { return s.id === sid; }) || SCENARIOS[0];
+                  return Promise.resolve(item);
+                }
+              },
+              webMcpOpts
+            )
+          ).catch(function () {});
+
+          Promise.resolve(
+            webMcpContext.registerTool(
+              {
+                name: 'test_excalibur_connection',
+                description: 'Test live connectivity against an Excalibur V11 webservices instance (zero-storage, HTTPS required, auto-detects API key header).',
+                inputSchema: {
+                  type: 'object',
+                  properties: {
+                    baseUrl: { type: 'string', description: 'Excalibur base HTTPS URL' },
+                    apiKey: { type: 'string', description: 'Excalibur API key' },
+                    idCloud: { type: 'string', description: '5-character IDCloud license' },
+                    entite: { type: 'string', description: 'Excalibur entity/database code' }
+                  },
+                  required: ['baseUrl', 'apiKey', 'idCloud', 'entite']
+                },
+                execute: function (args) {
+                  return fetch('/api/test-connection', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(args || {})
+                  }).then(function (r) {
+                    return r.json();
+                  });
+                }
+              },
+              webMcpOpts
+            )
+          ).catch(function () {});
+        } catch (_err) {
+          // Ignore browser WebMCP registration failures
+        }
       }
     })();
   </script>

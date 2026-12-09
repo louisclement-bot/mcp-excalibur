@@ -258,7 +258,17 @@ export class McpOAuthProvider {
   }
 
   mountRoutes(app: Express): void {
-    const protectedResourceHandler = (req: Request, res: Response) => {
+    app.get("/.well-known/oauth-protected-resource", (req, res) => {
+      const publicUrl = resolvePublicUrl(req, this.config);
+      res.json({
+        resource: publicUrl,
+        authorization_servers: [publicUrl],
+        bearer_methods_supported: ["header"],
+        scopes_supported: ["excalibur:read", "excalibur:write"],
+      });
+    });
+
+    app.get("/.well-known/oauth-protected-resource/mcp", (req, res) => {
       const publicUrl = resolvePublicUrl(req, this.config);
       res.json({
         resource: `${publicUrl}/mcp`,
@@ -266,23 +276,37 @@ export class McpOAuthProvider {
         bearer_methods_supported: ["header"],
         scopes_supported: ["excalibur:read", "excalibur:write"],
       });
-    };
-
-    app.get("/.well-known/oauth-protected-resource", protectedResourceHandler);
-    app.get("/.well-known/oauth-protected-resource/mcp", protectedResourceHandler);
+    });
 
     app.get("/.well-known/oauth-authorization-server", (req, res) => {
       const publicUrl = resolvePublicUrl(req, this.config);
+      let hostname = "mcp-excalibur.vercel.app";
+      try {
+        hostname = new URL(publicUrl).hostname.replace(/^www\./i, "");
+      } catch {
+        // ignore fallback
+      }
       res.json({
         issuer: publicUrl,
         authorization_endpoint: `${publicUrl}/oauth/authorize`,
         token_endpoint: `${publicUrl}/oauth/token`,
+        revocation_endpoint: `${publicUrl}/oauth/revoke`,
         registration_endpoint: `${publicUrl}/oauth/register`,
         response_types_supported: ["code"],
         grant_types_supported: ["authorization_code", "refresh_token"],
         token_endpoint_auth_methods_supported: ["none", "client_secret_post"],
         code_challenge_methods_supported: ["S256"],
         scopes_supported: ["excalibur:read", "excalibur:write"],
+        poppy_domains: [hostname],
+        agent_auth: {
+          skill: `${publicUrl}/auth.md`,
+          register_uri: `${publicUrl}/oauth/register`,
+          identity_types_supported: ["anonymous"],
+          anonymous: {
+            credential_types_supported: ["oauth2_dcr_pkce"],
+            claim_uri: `${publicUrl}/oauth/authorize`,
+          },
+        },
       });
     });
 
@@ -1006,6 +1030,11 @@ export class McpOAuthProvider {
       }
 
       res.status(400).json({ error: "unsupported_grant_type" });
+    });
+
+    // RFC 7009 stateless token revocation acknowledgement
+    app.post("/oauth/revoke", (_req, res) => {
+      res.status(200).json({ revoked: true });
     });
   }
 }
