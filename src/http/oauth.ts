@@ -301,6 +301,7 @@ export class McpOAuthProvider {
         agent_auth: {
           skill: `${publicUrl}/auth.md`,
           register_uri: `${publicUrl}/oauth/register`,
+          claim_uri: `${publicUrl}/oauth/authorize`,
           identity_types_supported: ["anonymous"],
           anonymous: {
             credential_types_supported: ["oauth2_dcr_pkce"],

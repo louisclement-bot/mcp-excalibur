@@ -491,30 +491,30 @@ function renderAuthMd(publicUrl: string): string {
   const base = publicUrl.replace(/\/+$/, "");
   return `# Excalibur MCP — auth.md
 
-Guide d'authentification et d'enregistrement des agents AI et clients MCP sur \`${base}\`.
+Guide d'authentification et d'enregistrement des agents AI et clients MCP sur ${base} .
 
 ## Audience & Périmètre
 
-- **Endpoint protégé OAuth 2.1** : \`${base}/mcp\`
-- **Endpoint bac à sable sans authentification (Mode Démo)** : \`${base}/mcp/demo\`
-- **Testeur de connectivité Excalibur (sans stockage)** : \`POST ${base}/api/test-connection\`
+- **Endpoint protégé OAuth 2.1** : ${base}/mcp
+- **Endpoint bac à sable sans authentification (Mode Démo)** : ${base}/mcp/demo
+- **Testeur de connectivité Excalibur (sans stockage)** : ${base}/api/test-connection (POST)
 
 ## Flux OAuth 2.1 + PKCE S256 + Enregistrement Dynamique (DCR)
 
 L'authentification sur \`/mcp\` est conforme à la spécification **MCP Authorization** :
 
 1. **OAuth Protected Resource Metadata (RFC 9728)** :
-   - \`GET ${base}/.well-known/oauth-protected-resource\` (\`resource: "${base}"\`)
-   - \`GET ${base}/.well-known/oauth-protected-resource/mcp\` (\`resource: "${base}/mcp"\`)
+   - [Metadata ressource racine](${base}/.well-known/oauth-protected-resource) (\`resource: "${base}"\`)
+   - [Metadata ressource MCP](${base}/.well-known/oauth-protected-resource/mcp) (\`resource: "${base}/mcp"\`)
    - Scopes supportés : \`excalibur:read\`, \`excalibur:write\`
    - Méthode Bearer supportée : en-tête HTTP \`Authorization: Bearer <access_token>\`
 2. **OAuth Authorization Server Metadata (RFC 8414)** :
-   - \`GET ${base}/.well-known/oauth-authorization-server\`
-   - \`issuer\`: \`${base}\`
-   - \`registration_endpoint\`: \`${base}/oauth/register\` (RFC 7591 stateless)
-   - \`authorization_endpoint\`: \`${base}/oauth/authorize\` (PKCE \`S256\` obligatoire)
-   - \`token_endpoint\`: \`${base}/oauth/token\` (\`authorization_code\` et \`refresh_token\`)
-   - \`revocation_endpoint\`: \`${base}/oauth/revoke\`
+   - [Metadata serveur OAuth](${base}/.well-known/oauth-authorization-server)
+   - \`issuer\`: ${base}
+   - \`registration_endpoint\`: ${base}/oauth/register (RFC 7591 stateless)
+   - \`authorization_endpoint\`: ${base}/oauth/authorize (PKCE \`S256\` obligatoire)
+   - \`token_endpoint\`: ${base}/oauth/token (\`authorization_code\` et \`refresh_token\`)
+   - \`revocation_endpoint\`: ${base}/oauth/revoke
 3. **Architecture Zero-Storage AES-256-GCM** :
    - Lors de l'autorisation sur \`/oauth/authorize\`, le courtier choisit soit le **Mode Démo**, soit ses accès **Excalibur V11**.
    - Les clés Excalibur sont chiffrées en **AES-256-GCM** et encapsulées uniquement dans le JWT OAuth signé HMAC-SHA256 : rien n'est conservé en base de données.
